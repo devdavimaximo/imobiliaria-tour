@@ -17,7 +17,7 @@ async function boot(): Promise<void> {
   initNav();
   initLeadForm();
 
-  const scroll = new Scroll(document.getElementById('hero') as HTMLElement);
+  const scroll = new Scroll(document.getElementById('hero-track') as HTMLElement);
   initReveal();
   initTour(scroll);
   document.fonts?.ready.then(() => scroll.refresh());

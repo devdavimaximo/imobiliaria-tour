@@ -23,7 +23,12 @@ body { font-size: 17px; line-height: 1.6; }
 img, svg { display: block; }
 a { color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-canvas.webgl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
+canvas.webgl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; opacity: 0; transition: opacity 0.9s ease; }
+html.gl-ready canvas.webgl { opacity: 1; }
+html.no-fade canvas.webgl { transition: none; }
+.hero-poster { position: fixed; inset: 0; z-index: 0; background: linear-gradient(180deg, #5a7597, #eeac77); }
+.hero-poster img { width: 100%; height: 100%; object-fit: cover; }
+html.gl-ready .hero-poster { visibility: hidden; transition: visibility 0s 1s; }
 #site { position: relative; z-index: 1; }
 .skip { position: absolute; left: 12px; top: -60px; z-index: 30; padding: 10px 14px; background: var(--ink); color: var(--bg); }
 .skip:focus { top: 12px; }
@@ -61,6 +66,9 @@ html[data-prospect] .btn--solid { color: #fff; }
 .hero { position: relative; min-height: 100svh; display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 32px; padding: 120px var(--gut) clamp(32px, 6vw, 72px); }
 .hero::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: radial-gradient(120% 70% at 70% 105%, rgb(214 140 72 / 0.38), transparent 60%), linear-gradient(180deg, rgb(20 22 26 / 0) 40%, rgb(20 22 26 / 0.75) 100%); }
+.hero-climb { height: 150svh; position: relative; pointer-events: none; }
+.hero-climb__note { position: sticky; top: 42svh; max-width: 30ch; margin: 0; padding: 0 var(--gut); font-family: var(--serif); font-size: clamp(22px, 2.4vw, 34px); line-height: 1.25; text-shadow: 0 1px 18px rgb(20 22 26 / 0.45); }
+.hero-climb__note .kicker { margin-bottom: 12px; text-shadow: none; }
 .hero__title { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(64px, 12vw, 188px); line-height: 0.88; letter-spacing: -0.025em; }
 .hero__lede { margin: 22px 0 0; font-family: var(--serif); font-style: italic; font-size: clamp(22px, 2.3vw, 32px); color: var(--muted); }
 .hero__ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }

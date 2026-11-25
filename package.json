@@ -11,7 +11,9 @@
     "assets": "node tools/assets/assets.mjs",
     "fetch:polyhaven": "node tools/assets/fetch-polyhaven.mjs",
     "frames": "node tools/frames/frames.mjs",
-    "tiles": "node tools/panos/tiles.mjs"
+    "tiles": "node tools/panos/tiles.mjs",
+    "bake": "node tools/blender/bake.mjs",
+    "poster": "node tools/frames/poster.mjs"
   },
   "dependencies": {
     "@photo-sphere-viewer/core": "5.15.1",

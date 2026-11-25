@@ -1,37 +1,55 @@
 import {
-  BoxGeometry, Color, DirectionalLight, Fog, HemisphereLight, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, PerspectiveCamera,
+  BoxGeometry, Color, DirectionalLight, Fog, HemisphereLight, InstancedMesh, MathUtils, Matrix4, Mesh, MeshStandardMaterial, PerspectiveCamera,
   PlaneGeometry, Quaternion, Scene, Vector3,
 } from 'three/webgpu';
+import type { Material } from 'three/webgpu';
 import { color, mix, screenUV, smoothstep } from 'three/tsl';
-import { ROOF, TOP, TowerBuilder } from './TowerBuilder';
+import { HERO_CAM, ROOF, TOP, entornoBoxes, type EntornoMat } from './geometry';
+import { ALBEDO, LIGHT, SUN_DIR } from './light';
+import { TowerBuilder, realtimeMaterials } from './TowerBuilder';
+import { bakeIsValid, loadBaked, type BakedSet } from './BakedMaterials';
 
 /**
- * Cena do hero (F1): torre + entorno discreto + céu de fim de tarde. Luz PROVISÓRIA (sol direcional + hemisfério);
- * o bake no Blender entra na M-5. A câmera baixa faz um vaivém lento em azimute (parada com reduced-motion).
+ * Cena do hero (F1): torre com luz assada de fim de tarde (npm run bake) + entorno discreto + céu.
+ * As quadras do entorno usam luz em tempo real (hemisfério + sol na mesma direção do bake, sem sombra), o chão
+ * usa o bake (sombras da torre e das quadras). Sem bake válido, cai na luz provisória da M-4 com shadow map.
+ * Scroll do hero (0..1, ~150 vh): a câmera sai da rua e sobe pela fachada até o rooftop.
  */
 export class HeroScene {
   readonly scene = new Scene();
   readonly camera = new PerspectiveCamera(32, innerWidth / innerHeight, 0.5, 2500);
+  readonly baked: boolean;
   private readonly tower: TowerBuilder;
   private readonly disposables: { dispose(): void }[] = [];
   private readonly reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  private readonly target = new Vector3(0, ROOF * 0.6, 0);
-  private static readonly AZ = -0.48;
-  private static readonly R = 180;
-  private readonly camX = Math.sin(HeroScene.AZ) * HeroScene.R;
-  private readonly camZ = Math.cos(HeroScene.AZ) * HeroScene.R;
+  private readonly target = new Vector3();
+  private portrait = false;
+  private progress = 0;
+  private eased = 0;
 
-  constructor(shadows: boolean) {
+  static async create(shadows: boolean, lowTextures: boolean): Promise<HeroScene> {
+    let set: BakedSet | null = null;
+    if (bakeIsValid()) {
+      try {
+        set = await loadBaked(lowTextures);
+      } catch (e) {
+        console.warn('[mirante] texturas do bake falharam; usando luz em tempo real.', e);
+      }
+    }
+    return new HeroScene(set, shadows);
+  }
+
+  private constructor(set: BakedSet | null, shadows: boolean) {
     const s = this.scene;
-    // Céu (TSL): laranja quente no horizonte → azul acinzentado no alto.
-    s.backgroundNode = mix(color('#5a7597'), color('#eeac77'), smoothstep(0.22, 0.95, screenUV.y));
-    s.fog = new Fog(new Color('#d4ab8b'), 260, 1200);
-    // Sem environment map: o PMREM do RoomEnvironment estourava a torre para branco no app (ok na página isolada).
-    // Luz provisória só com hemisfério + sol; reflexo do vidro vem do bake/HDRI na M-5.
-    s.add(new HemisphereLight('#b4c4d8', '#7a6652', 1.7));
-    const sun = new DirectionalLight('#ffb36e', 5.2);
-    sun.position.set(-90, 32, 70);
-    if (shadows) {
+    this.baked = !!set;
+    const realShadows = shadows && !set;
+    // Céu (TSL): laranja quente no horizonte → azul acinzentado no alto (as mesmas cores do céu do bake).
+    s.backgroundNode = mix(color(LIGHT.skyZenith), color(LIGHT.skyHorizon), smoothstep(0.22, 0.95, screenUV.y));
+    s.fog = new Fog(new Color('#c9a68c'), 140, 900);
+    s.add(new HemisphereLight('#b4c4d8', '#7a6652', set ? 1.3 : 1.7));
+    const sun = new DirectionalLight(LIGHT.sunColor, set ? 2.6 : 5.2);
+    sun.position.set(SUN_DIR[0] * 120, SUN_DIR[1] * 120, SUN_DIR[2] * 120);
+    if (realShadows) {
       sun.castShadow = true;
       sun.shadow.mapSize.set(2048, 2048);
       Object.assign(sun.shadow.camera, { left: -55, right: 55, top: TOP + 10, bottom: -25, near: 1, far: 400 });
@@ -40,61 +58,67 @@ export class HeroScene {
     }
     s.add(sun);
 
-    this.tower = new TowerBuilder(shadows);
+    this.tower = new TowerBuilder(set ? set.tower : realtimeMaterials(), realShadows);
     s.add(this.tower.group);
-    this.entorno(shadows);
+    this.entorno(set?.ground ?? null, realShadows);
+    if (set) this.disposables.push(set);
     this.resize();
   }
 
-  /** Chão, quadras baixas em tom neutro e uma fileira de árvores na calçada — discreto, a torre manda. */
-  private entorno(shadows: boolean): void {
+  private entorno(groundMat: Material | null, shadows: boolean): void {
     const groundGeo = new PlaneGeometry(2400, 2400);
-    const groundMat = new MeshStandardMaterial({ color: '#8d877c', roughness: 1 });
-    const ground = new Mesh(groundGeo, groundMat);
+    const gm = groundMat ?? new MeshStandardMaterial({ color: ALBEDO.chao, roughness: 1 });
+    const ground = new Mesh(groundGeo, gm);
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = shadows;
     this.scene.add(ground);
 
     const geo = new BoxGeometry(1, 1, 1);
     const m4 = new Matrix4(), q = new Quaternion(), p = new Vector3(), sc = new Vector3();
-    let seed = 7;
-    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    const blocks: [number, number, number, number, number][] = [];
-    for (let gx = -7; gx <= 7; gx++) for (let gz = -7; gz <= 4; gz++) {
-      if (Math.abs(gx) <= 1 && Math.abs(gz) <= 1) continue;
-      const x = gx * 44, z = gz * 44 - 20;
-      if (z > 20 && Math.hypot(x - this.camX, z - this.camZ) < 160) continue; // nada entre a câmera e a torre
-      const far = Math.abs(gx) + Math.abs(gz) > 4;
-      blocks.push([x, z, 14 + rnd() * 14, 6 + rnd() * (far ? 40 : 18), 14 + rnd() * 14]);
+    const byMat = new Map<EntornoMat, ReturnType<typeof entornoBoxes>>();
+    for (const b of entornoBoxes()) byMat.set(b.m, [...(byMat.get(b.m) ?? []), b]);
+    for (const [m, list] of byMat) {
+      const mat = new MeshStandardMaterial({ color: m === 'quadra' ? '#9d978f' : ALBEDO[m], roughness: m === 'quadra' ? 0.95 : 1 });
+      const mesh = new InstancedMesh(geo, mat, list.length);
+      list.forEach((b, i) => mesh.setMatrixAt(i, m4.compose(p.set((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, (b.z0 + b.z1) / 2), q, sc.set(b.x1 - b.x0, b.y1 - b.y0, b.z1 - b.z0))));
+      mesh.castShadow = mesh.receiveShadow = shadows;
+      this.scene.add(mesh);
+      this.disposables.push(mat);
     }
-    const blockMat = new MeshStandardMaterial({ color: '#b3a998', roughness: 0.95 });
-    const bm = new InstancedMesh(geo, blockMat, blocks.length);
-    blocks.forEach(([x, z, w, h, d], i) => bm.setMatrixAt(i, m4.compose(p.set(x, h / 2, z), q, sc.set(w, h, d))));
-    bm.castShadow = bm.receiveShadow = shadows;
-    this.scene.add(bm);
+    this.disposables.push(groundGeo, gm, geo);
+  }
 
-    const treeMat = new MeshStandardMaterial({ color: '#4f5a3a', roughness: 1 });
-    const tm = new InstancedMesh(geo, treeMat, 18);
-    for (let k = 0; k < 18; k++) tm.setMatrixAt(k, m4.compose(p.set(-34 + k * 4.2, 2.6, 14 + (k % 2) * 2.5), q, sc.set(2.6, 3.4, 2.6)));
-    tm.castShadow = shadows;
-    this.scene.add(tm);
-    this.disposables.push(groundGeo, groundMat, geo, blockMat, treeMat);
+  /** Progresso do scroll do hero (0 = rua, 1 = rooftop). */
+  setProgress(p: number): void {
+    this.progress = MathUtils.clamp(p, 0, 1);
   }
 
   /** Enquadramento: no desktop a torre fica à direita (o texto do hero ocupa a esquerda); no retrato, centrada e mais longe. */
   resize(): void {
     const aspect = innerWidth / innerHeight;
+    this.portrait = aspect <= 1.1;
     this.camera.aspect = aspect;
-    this.camera.filmOffset = aspect > 1.1 ? -6.5 : 0;
-    this.camera.fov = aspect > 1.1 ? 32 : 46;
     this.camera.updateProjectionMatrix();
   }
 
-  update(elapsed: number): void {
-    const a = HeroScene.AZ + (this.reduced ? 0 : Math.sin(elapsed * 0.1) * 0.16);
-    const r = HeroScene.R;
-    this.camera.position.set(Math.sin(a) * r, 3, Math.cos(a) * r);
+  update(elapsed: number, dt: number): void {
+    // O scroll do Lenis já é suave; um pouco de inércia extra evita degrau com roda de mouse sem Lenis (toque).
+    this.eased += (this.progress - this.eased) * (this.reduced ? 1 : 1 - Math.exp(-dt * 6));
+    const t = this.eased * this.eased * (3 - 2 * this.eased);
+    const sway = this.reduced ? 0 : Math.sin(elapsed * 0.1) * 0.16 * (1 - t * 0.6);
+    const a = HERO_CAM.az + sway + t * 0.32;
+    const r = MathUtils.lerp(HERO_CAM.r, this.portrait ? 92 : 72, t);
+    const y = MathUtils.lerp(HERO_CAM.y, ROOF + 4.5, t);
+    this.camera.position.set(Math.sin(a) * r, y, Math.cos(a) * r);
+    this.target.set(0, MathUtils.lerp(ROOF * 0.6, ROOF + 2, t), 0);
     this.camera.lookAt(this.target);
+    const fov = this.portrait ? MathUtils.lerp(46, 48, t) : MathUtils.lerp(32, 36, t);
+    const off = this.portrait ? 0 : MathUtils.lerp(-6.5, -2, t);
+    if (fov !== this.camera.fov || off !== this.camera.filmOffset) {
+      this.camera.fov = fov;
+      this.camera.filmOffset = off;
+      this.camera.updateProjectionMatrix();
+    }
   }
 
   dispose(): void {

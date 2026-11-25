@@ -6,21 +6,22 @@ import type { Scroll } from './core/Scroll';
 import { COVER_FRAMES } from './config/frames';
 import { HeroScene } from './tower/HeroScene';
 
-/** Chunk do 3D (carregado depois do site): tier (?tier=) → renderer → torre do hero (luz provisória; bake na M-5) → loop. */
+/** Chunk do 3D (carregado depois do site): tier (?tier=) → renderer → torre do hero (luz assada) → loop. O pôster some quando a torre desenha. */
 export async function boot3d(scroll: Scroll, slug: string | null): Promise<void> {
   const html = document.documentElement;
   const quality = await resolveQuality(params.tier);
   const renderer = await Renderer.create(quality.preset, params.debug);
-  const hero = new HeroScene(quality.preset.shadows);
+  const hero = await HeroScene.create(quality.preset.shadows, quality.preset.tier === 'low');
   const { scene, camera } = hero;
   renderer.setCamera(camera);
   addEventListener('resize', () => hero.resize());
-  hero.update(0);
+  scroll.onChange((p) => hero.setProgress(params.frame ? 0 : p));
+  hero.update(0, 1);
 
   const loop = new Loop(renderer.three);
-  loop.add((_dt, elapsed) => {
+  loop.add((dt, elapsed) => {
     scroll.raf(performance.now());
-    hero.update(params.frame ? 0 : elapsed);
+    hero.update(params.frame ? 0 : elapsed, dt);
     renderer.three.render(scene, camera);
   });
   // Tour aberto = PSV renderizando: a torre para (nunca dois loops de render ao mesmo tempo).
@@ -33,9 +34,13 @@ export async function boot3d(scroll: Scroll, slug: string | null): Promise<void>
   hold(html.classList.contains('tour-open'));
 
   html.dataset.tier = quality.preset.tier;
+  // Primeiro quadro da torre pronto: o canvas entra por cima do pôster (sem fade nas capturas).
+  if (params.frame) html.classList.add('no-fade');
+  renderer.three.render(scene, camera);
+  requestAnimationFrame(() => html.classList.add('gl-ready'));
   html.dataset.backend = renderer.backend;
 
-  const info = `tier=${quality.preset.tier} (${quality.source}) · backend=${renderer.backend} · prospect=${slug ?? '-'}`;
+  const info = `tier=${quality.preset.tier} (${quality.source}) · backend=${renderer.backend} · luz=${hero.baked ? 'assada' : 'tempo real'} · prospect=${slug ?? '-'}`;
   console.info(`[mirante] ${info}`);
   if (params.debug) {
     const el = document.getElementById('debug') as HTMLElement;

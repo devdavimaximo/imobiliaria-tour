@@ -29,8 +29,15 @@
       </nav>
     </header>
 
+    <!-- Pôster da torre (LCP): mesmo enquadramento do 3D; o canvas entra por cima quando a torre desenha. -->
+    <picture class="hero-poster" aria-hidden="true">
+      <source media="(max-aspect-ratio: 11/10)" srcset="/hero/poster_m.webp" />
+      <img src="/hero/poster.webp" alt="" fetchpriority="high" decoding="async" />
+    </picture>
+
     <main id="site">
-      <!-- 4.1 Hero (a torre 3D entra atrás na M-4/M-5) -->
+      <div class="hero-track" id="hero-track">
+      <!-- 4.1 Hero: torre 3D atrás; o trilho (hero + subida) dá ~150 vh de scroll para a câmera chegar ao rooftop -->
       <section class="hero" id="hero" data-section="hero">
         <div class="hero__copy">
           <p class="kicker" data-prospect-none>Lançamento · Vale Claro, RS</p>
@@ -47,6 +54,10 @@
         </div>
         <dl class="hero__facts" data-render="hero-facts"></dl>
       </section>
+      <div class="hero-climb">
+        <p class="hero-climb__note"><span class="kicker">Rooftop</span>No topo da torre, a piscina com borda de vidro olha a cidade inteira.</p>
+      </div>
+      </div>
 
       <div id="conteudo"></div>
 
