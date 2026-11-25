@@ -1,0 +1,49 @@
+{
+  "_comentario": "Nós do tour 360°. pos = [x, y] em metros na planta (origem no canto superior esquerdo, y para baixo). yawPlanta = yaw do panorama (graus) que aponta para o 'norte' da planta (para cima). Links: só os ids; o yaw de cada seta é calculado das posições (CLAUDE.md, armadilhas). M-3: conjunto 'teste' com panoramas CC0 do Poly Haven, substituído na M-12.",
+  "conjuntos": [
+    {
+      "id": "3q",
+      "tipologia": "3q",
+      "nome": "3 dormitórios",
+      "panos": "panos/teste",
+      "teste": true,
+      "planta": { "imagem": "panos/teste/planta.svg", "larguraM": 12, "alturaM": 8.5, "pxPorM": 50 },
+      "inicio": "living",
+      "nos": [
+        {
+          "id": "living",
+          "nome": "Living",
+          "pos": [4.2, 4.6],
+          "yawPlanta": 0,
+          "inicial": { "yaw": 0, "pitch": -4 },
+          "links": ["suite", "banho"],
+          "hotspots": [
+            { "id": "credito", "yaw": 35, "pitch": -12, "titulo": "Panorama de teste", "texto": "Lythwood Room, Poly Haven (CC0). Entra no lugar do living renderizado na M-12." }
+          ]
+        },
+        {
+          "id": "suite",
+          "nome": "Suíte",
+          "pos": [9.6, 2.1],
+          "yawPlanta": 0,
+          "inicial": { "yaw": 0, "pitch": -4 },
+          "links": ["living", "banho"],
+          "hotspots": [
+            { "id": "credito", "yaw": -40, "pitch": -14, "titulo": "Panorama de teste", "texto": "Hotel Room, Poly Haven (CC0). Entra no lugar da suíte renderizada na M-12." }
+          ]
+        },
+        {
+          "id": "banho",
+          "nome": "Banho",
+          "pos": [9.8, 6.4],
+          "yawPlanta": 0,
+          "inicial": { "yaw": 0, "pitch": -4 },
+          "links": ["suite", "living"],
+          "hotspots": [
+            { "id": "credito", "yaw": 20, "pitch": -16, "titulo": "Panorama de teste", "texto": "Modern Bathroom, Poly Haven (CC0). Entra no lugar do banho renderizado na M-12." }
+          ]
+        }
+      ]
+    }
+  ]
+}

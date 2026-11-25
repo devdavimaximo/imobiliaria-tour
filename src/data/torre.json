@@ -1,0 +1,41 @@
+{
+  "partido": "laminas",
+  "massa": {
+    "largura": 28,
+    "profundidade": 18,
+    "terreo": 6,
+    "peDireito": 3.05,
+    "laje": 0.32,
+    "primeiroTipo": 2,
+    "ultimoTipo": 19,
+    "rooftop": 20
+  },
+  "fachada": {
+    "recuoPele": 1.1,
+    "caixilho": 1.5,
+    "guardaCorpo": 1.1,
+    "brise": { "passo": 0.6, "espessura": 0.1, "profundidade": 0.5, "afastamento": 0.1 },
+    "transicao": 0.9,
+    "recuoTerreo": 3
+  },
+  "sacadaCanto": {
+    "balanco": 2.3,
+    "inicioFaceLonga": 6.5,
+    "retornoFaceCurta": 5.5
+  },
+  "coroamento": {
+    "alturaPilares": 4.8,
+    "espessura": 0.55,
+    "beiral": 1.6
+  },
+  "rooftopLazer": {
+    "piscina": { "x0": -13, "x1": 5, "z0": 2.5, "z1": 8 },
+    "pavilhao": { "x0": -11, "x1": 11, "z0": -7, "z1": 1, "altura": 3.8 }
+  },
+  "unidades": [
+    { "final": "01", "quina": "noroeste", "sx": -1, "sz": 1, "vista": "norte e oeste" },
+    { "final": "02", "quina": "nordeste", "sx": 1, "sz": 1, "vista": "norte e leste" },
+    { "final": "03", "quina": "sudeste", "sx": 1, "sz": -1, "vista": "sul e leste" },
+    { "final": "04", "quina": "sudoeste", "sx": -1, "sz": -1, "vista": "sul e oeste" }
+  ]
+}

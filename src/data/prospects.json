@@ -1,0 +1,12 @@
+{
+  "demo-incorporadora": {
+    "nome": "Incorporadora Exemplo",
+    "logo": null,
+    "destaque": "#2f5d62"
+  },
+  "demo-construtora": {
+    "nome": "Construtora Modelo",
+    "logo": null,
+    "destaque": "#7a5c3e"
+  }
+}

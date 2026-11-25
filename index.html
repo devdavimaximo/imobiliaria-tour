@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Edifício Mirante — cada andar, uma vista</title>
+    <meta name="description" content="Edifício Mirante: residencial vertical fictício. Escolha o apartamento na torre 3D e faça o tour 360° do decorado." />
+    <meta name="theme-color" content="#14161a" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='5' y='1' width='6' height='14' fill='%23c8a46a'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+    <header class="top" id="top">
+      <a class="top__brand" href="#hero" aria-label="Edifício Mirante, início">
+        <svg width="14" height="22" viewBox="0 0 14 22" aria-hidden="true"><rect x="3" y="0" width="8" height="22" fill="currentColor"/><rect x="0" y="20" width="14" height="2" fill="currentColor"/></svg>
+        <span>Mirante</span>
+      </a>
+      <button class="top__toggle" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+      <nav class="top__nav" id="menu" aria-label="Seções">
+        <a href="#conceito">Conceito</a>
+        <a href="#espelho">Apartamentos</a>
+        <a href="#tour">Tour 360°</a>
+        <a href="#plantas">Plantas</a>
+        <a href="#lazer">Lazer</a>
+        <a href="#localizacao">Localização</a>
+        <a href="#obra">Obra</a>
+        <a class="top__cta" href="#contato">Atendimento</a>
+      </nav>
+    </header>
+
+    <main id="site">
+      <!-- 4.1 Hero (a torre 3D entra atrás na M-4/M-5) -->
+      <section class="hero" id="hero" data-section="hero">
+        <div class="hero__copy">
+          <p class="kicker" data-prospect-none>Lançamento · Vale Claro, RS</p>
+          <p class="kicker" data-prospect-only hidden>
+            <img data-prospect="logo" alt="" width="28" height="28" hidden />
+            Uma apresentação para <span data-prospect="nome"></span>
+          </p>
+          <h1 class="hero__title">Edifício<br />Mirante</h1>
+          <p class="hero__lede">Cada andar, uma vista.</p>
+          <div class="hero__ctas">
+            <a class="btn btn--solid" href="#espelho">Escolher meu apartamento</a>
+            <a class="btn btn--line" href="#tour">Fazer o tour</a>
+          </div>
+        </div>
+        <dl class="hero__facts" data-render="hero-facts"></dl>
+      </section>
+
+      <div id="conteudo"></div>
+
+      <!-- 4.2 Conceito e diferenciais -->
+      <section class="sec sec--paper" id="conceito" data-section="conceito">
+        <div class="wrap grid">
+          <header class="sec__head">
+            <p class="eyebrow">01 · Conceito</p>
+            <h2 class="sec__title">Uma torre desenhada a partir da vista.</h2>
+          </header>
+          <p class="sec__lede">Dezoito pavimentos tipo, quatro apartamentos por andar e uma regra: cada unidade nasce virada para a paisagem. Quanto mais alto, mais longe o olhar vai. Por isso o Mirante mostra a vista de cada faixa de andar antes de você decidir.</p>
+        </div>
+        <ol class="wrap feats" data-render="diferenciais"></ol>
+      </section>
+
+      <!-- 4.3 Espelho de vendas (3D na M-13) -->
+      <section class="sec" id="espelho" data-section="espelho">
+        <div class="wrap grid">
+          <header class="sec__head">
+            <p class="eyebrow">02 · Escolha seu apartamento</p>
+            <h2 class="sec__title">Escolha o andar. Depois, a vista.</h2>
+          </header>
+          <p class="sec__lede">Passe pela torre, fixe um andar e veja as quatro unidades dele na planta do pavimento, com o status de cada uma. De lá você entra no decorado daquela unidade.</p>
+        </div>
+        <div class="wrap espelho">
+          <div class="espelho__stage" aria-hidden="true">
+            <div class="espelho__tower" data-render="andares"></div>
+          </div>
+          <aside class="espelho__panel">
+            <p class="eyebrow">Faixas de vista</p>
+            <ul class="bands" data-render="faixas"></ul>
+            <ul class="legend">
+              <li><i class="dot dot--ok"></i>Disponível</li>
+              <li><i class="dot dot--res"></i>Reservado</li>
+              <li><i class="dot dot--sold"></i>Vendido</li>
+            </ul>
+            <p class="note">O espelho de vendas 3D interativo entra nesta seção.</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 4.4 Tour virtual 360° (PSV na M-3) -->
+      <section class="sec sec--deep" id="tour" data-section="tour">
+        <div class="wrap tourintro">
+          <div class="tourintro__frame" aria-hidden="true">
+            <div class="tourintro__horizon"></div>
+            <span class="tourintro__badge">360°</span>
+          </div>
+          <div class="tourintro__copy">
+            <p class="eyebrow">03 · Tour virtual</p>
+            <h2 class="sec__title">Entre no decorado, sem sair daqui.</h2>
+            <p>O tour abre por cima do site, com a planta mostrando onde você está e para onde está olhando. Na sacada, troque o andar e veja a vista mudar.</p>
+            <ul class="ticks">
+              <li>Planta com cone de visão</li>
+              <li>Vista por faixa de andar, de dia e à noite</li>
+              <li>Apartamento e áreas comuns</li>
+            </ul>
+            <div class="row">
+              <button class="btn btn--solid" type="button" data-tour="3q" disabled aria-describedby="tour-soon">Tour 3 dormitórios</button>
+              <button class="btn btn--line" type="button" data-tour="2q" disabled aria-describedby="tour-soon">Tour 2 dormitórios</button>
+            </div>
+            <p class="note" id="tour-soon">Tour em produção.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4.5 Plantas (SVG interativo na M-6) -->
+      <section class="sec sec--paper" id="plantas" data-section="plantas">
+        <div class="wrap grid">
+          <header class="sec__head">
+            <p class="eyebrow">04 · Plantas</p>
+            <h2 class="sec__title">Duas plantas, nenhum metro perdido.</h2>
+          </header>
+        </div>
+        <div class="wrap plantas" data-render="tipologias"></div>
+      </section>
+
+      <!-- 4.6 Lazer -->
+      <section class="sec" id="lazer" data-section="lazer">
+        <div class="wrap grid">
+          <header class="sec__head">
+            <p class="eyebrow">05 · Lazer</p>
+            <h2 class="sec__title">O térreo e o topo são de todos.</h2>
+          </header>
+        </div>
+        <ul class="wrap lazer" data-render="lazer"></ul>
+      </section>
+
+      <!-- 4.7 Localização -->
+      <section class="sec sec--paper" id="localizacao" data-section="localizacao">
+        <div class="wrap local">
+          <div>
+            <p class="eyebrow">06 · Localização</p>
+            <h2 class="sec__title">Alto da Serra, perto de tudo o que importa.</h2>
+            <address class="local__addr" data-render="endereco"></address>
+            <ol class="local__list" data-render="pontos"></ol>
+          </div>
+          <figure class="local__map">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="map-t" data-render="mapa">
+              <title id="map-t">Mapa ilustrativo do entorno</title>
+            </svg>
+            <figcaption class="note" data-render="mapa-nota"></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- 4.8 Obra e ficha técnica -->
+      <section class="sec" id="obra" data-section="obra">
+        <div class="wrap obra">
+          <div>
+            <p class="eyebrow">07 · Andamento da obra</p>
+            <h2 class="sec__title">Em obra, no prazo.</h2>
+            <ol class="progress" data-render="obra"></ol>
+          </div>
+          <div>
+            <p class="eyebrow">Ficha técnica</p>
+            <dl class="ficha" data-render="ficha"></dl>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4.9 Contato -->
+      <section class="sec sec--deep" id="contato" data-section="contato">
+        <div class="wrap contato">
+          <div>
+            <p class="eyebrow">08 · Atendimento</p>
+            <h2 class="sec__title">Fale com um consultor.</h2>
+            <p>Respondemos pelo WhatsApp. Se você já escolheu uma unidade ou passou pelo tour, a mensagem vai com isso.</p>
+          </div>
+          <form class="form" id="lead" novalidate>
+            <label>Nome<input name="nome" autocomplete="name" required /></label>
+            <label>Telefone<input name="tel" type="tel" autocomplete="tel" inputmode="tel" /></label>
+            <label>Interesse
+              <select name="tipologia" data-render="tipologia-opts"><option value="">Ainda não sei</option></select>
+            </label>
+            <label class="form__wide">Mensagem<textarea name="msg" rows="3"></textarea></label>
+            <button class="btn btn--solid form__wide" type="submit">Enviar pelo WhatsApp</button>
+            <p class="note form__wide" role="status" aria-live="polite" data-form-status></p>
+          </form>
+        </div>
+      </section>
+
+      <!-- 4.10 Quarta parede -->
+      <section class="sec sec--paper pitch" id="pitch" data-section="pitch">
+        <div class="wrap">
+          <p class="eyebrow" data-render="pitch-titulo"></p>
+          <h2 class="pitch__title" data-render="pitch-texto"></h2>
+          <ul class="pitch__list" data-render="pitch-bullets"></ul>
+          <a class="btn btn--dark" href="#contato" data-render="pitch-cta"></a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap foot__in">
+        <p class="foot__brand">Edifício Mirante</p>
+        <p class="note" data-render="aviso"></p>
+        <p class="note">Demonstração por <span data-render="assinatura"></span></p>
+      </div>
+    </footer>
+    <div id="debug" class="debug" hidden></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

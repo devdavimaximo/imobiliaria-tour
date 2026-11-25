@@ -1,0 +1,208 @@
+import emp from '../data/empreendimento.json';
+
+/**
+ * Shell do site (M-2): preenche as seções 4.1–4.10 a partir de `empreendimento.json` (fonte única).
+ * Só DOM + textContent; nada de innerHTML com dado.
+ */
+
+type Attrs = Record<string, string>;
+function h<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string, attrs?: Attrs): HTMLElementTagNameMap[K] {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (text !== undefined) el.textContent = text;
+  if (attrs) for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  return el;
+}
+const SVG = 'http://www.w3.org/2000/svg';
+function s(tag: string, attrs: Attrs): SVGElement {
+  const el = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  return el;
+}
+function slot(name: string): HTMLElement | null {
+  return document.querySelector<HTMLElement>(`[data-render="${name}"]`);
+}
+function fill(name: string, build: (el: HTMLElement) => void): void {
+  const el = slot(name);
+  if (el) build(el);
+}
+const pad = (n: number) => String(n).padStart(2, '0');
+
+export function renderSections(prospectNome: string | null): void {
+  const total = emp.pavimentos.tipo * emp.unidadesPorAndar;
+
+  fill('hero-facts', (el) => {
+    const facts: [string, string][] = [
+      [String(emp.pavimentos.tipo), 'pavimentos tipo'],
+      [emp.tipologias.map((t) => `${t.areaPrivativa}`).join(' e ') + ' m²', 'área privativa'],
+      [String(total), 'unidades'],
+    ];
+    for (const [v, k] of facts) {
+      const d = h('div', 'fact');
+      d.append(h('dt', '', k), h('dd', '', v));
+      el.append(d);
+    }
+  });
+
+  fill('diferenciais', (el) => {
+    emp.diferenciais.forEach((d, i) => {
+      const li = h('li', 'feat');
+      li.append(h('span', 'feat__n', pad(i + 1)), h('h3', 'feat__t', d.titulo), h('p', 'feat__p', d.texto));
+      const frame = h('div', `feat__img tone-${i % 4}`, undefined, { 'aria-hidden': 'true' });
+      li.prepend(frame);
+      el.append(li);
+    });
+  });
+
+  fill('andares', (el) => {
+    el.append(h('div', 'floor floor--roof', 'Rooftop'));
+    for (let a = emp.pavimentos.primeiroTipo + emp.pavimentos.tipo - 1; a >= emp.pavimentos.primeiroTipo; a--) {
+      const f = h('div', 'floor');
+      f.append(h('span', 'floor__n', pad(a)));
+      const units = h('span', 'floor__units');
+      for (let u = 1; u <= emp.unidadesPorAndar; u++) units.append(h('i'));
+      f.append(units);
+      el.append(f);
+    }
+    el.append(h('div', 'floor floor--base', 'Térreo'));
+  });
+
+  fill('faixas', (el) => {
+    for (const f of emp.faixasDeVista) {
+      const li = h('li', 'band');
+      li.append(h('strong', '', f.nome), h('span', '', `Andares ${f.andares[0]} a ${f.andares[1]}`));
+      el.append(li);
+    }
+  });
+
+  fill('tipologias', (el) => {
+    for (const t of emp.tipologias) {
+      const card = h('article', 'planta');
+      const head = h('header', 'planta__head');
+      head.append(h('p', 'eyebrow', t.id.toUpperCase()), h('h3', 'planta__t', t.nome));
+      const area = h('p', 'planta__area');
+      area.append(h('span', 'planta__num', String(t.areaPrivativa)), h('span', '', ' m² privativos'));
+      const plan = h('div', 'planta__draw', undefined, { 'aria-hidden': 'true' });
+      plan.append(h('span', '', 'Planta interativa em produção'));
+      const list = h('ul', 'planta__amb');
+      for (const a of t.ambientes ?? []) list.append(h('li', '', a));
+      card.append(head, area, plan, list, h('p', 'note', `${t.suites} suíte · ${t.destaque}`));
+      el.append(card);
+    }
+  });
+
+  fill('lazer', (el) => {
+    emp.lazer.forEach((l, i) => {
+      const li = h('li', `lz${i === 0 ? ' lz--big' : ''}`);
+      li.append(h('div', `lz__img tone-${(i + 1) % 4}`, undefined, { 'aria-hidden': 'true' }));
+      const c = h('div', 'lz__copy');
+      c.append(h('p', 'eyebrow', l.onde), h('h3', 'lz__t', l.titulo), h('p', '', l.texto));
+      li.append(c);
+      el.append(li);
+    });
+  });
+
+  fill('endereco', (el) => {
+    const e = emp.endereco;
+    el.textContent = `${e.rua} · ${e.bairro} · ${e.cidade}, ${e.uf}`;
+  });
+
+  fill('pontos', (el) => {
+    emp.localizacao.pontos.forEach((p, i) => {
+      const li = h('li', 'pt');
+      li.append(h('span', 'pt__n', String(i + 1)), h('span', 'pt__name', p.nome), h('span', 'pt__d', `${p.minutos} min ${p.modo}`));
+      el.append(li);
+    });
+  });
+
+  fill('mapa', (svg) => {
+    const g = s('g', { class: 'map__streets' });
+    for (const d of ['M0 40 L100 46', 'M0 70 L100 62', 'M34 0 L40 100', 'M64 0 L58 100', 'M0 12 L60 0', 'M70 100 L100 80'])
+      g.append(s('path', { d }));
+    svg.append(s('rect', { class: 'map__park', x: '10', y: '18', width: '20', height: '16', rx: '2' }), g);
+    emp.localizacao.pontos.forEach((p, i) => {
+      const pin = s('g', { class: 'map__pin', transform: `translate(${p.x} ${p.y})` });
+      pin.append(s('circle', { r: '3' }));
+      const t = s('text', { y: '1.1', 'text-anchor': 'middle' });
+      t.textContent = String(i + 1);
+      pin.append(t);
+      svg.append(pin);
+    });
+    const home = s('g', { class: 'map__home', transform: 'translate(49 52)' });
+    home.append(s('circle', { r: '7', class: 'map__halo' }), s('rect', { x: '-2', y: '-4', width: '4', height: '8' }));
+    svg.append(home);
+  });
+  fill('mapa-nota', (el) => (el.textContent = emp.localizacao.nota));
+
+  fill('obra', (el) => {
+    for (const o of emp.obra) {
+      const li = h('li', 'step');
+      li.style.setProperty('--p', String(o.progresso / 100));
+      li.append(h('span', 'step__t', o.etapa), h('span', 'step__v', `${o.progresso}%`), h('span', 'step__bar', undefined, { 'aria-hidden': 'true' }));
+      el.append(li);
+    }
+  });
+
+  fill('ficha', (el) => {
+    for (const f of emp.ficha) {
+      const d = h('div');
+      d.append(h('dt', '', f.item), h('dd', '', f.valor));
+      el.append(d);
+    }
+  });
+
+  fill('tipologia-opts', (el) => {
+    for (const t of emp.tipologias) el.append(h('option', '', `${t.nome} · ${t.areaPrivativa} m²`, { value: t.id }));
+  });
+
+  const qp = emp.quartaParede;
+  fill('pitch-titulo', (el) => (el.textContent = qp.titulo));
+  fill('pitch-texto', (el) => (el.textContent = qp.texto.replace('{nome}', prospectNome ?? 'sua incorporadora')));
+  fill('pitch-bullets', (el) => qp.bullets.forEach((b) => el.append(h('li', '', b))));
+  fill('pitch-cta', (el) => (el.textContent = qp.cta));
+  fill('aviso', (el) => (el.textContent = emp.aviso));
+  fill('assinatura', (el) => (el.textContent = qp.assinatura));
+}
+
+/** Menu mobile + header compacto ao rolar. */
+export function initNav(): void {
+  const top = document.getElementById('top') as HTMLElement;
+  const btn = top.querySelector<HTMLButtonElement>('.top__toggle') as HTMLButtonElement;
+  const set = (open: boolean) => {
+    btn.setAttribute('aria-expanded', String(open));
+    top.classList.toggle('is-open', open);
+  };
+  btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+  top.querySelectorAll('nav a').forEach((a) => a.addEventListener('click', () => set(false)));
+  const onScroll = () => top.classList.toggle('is-scrolled', scrollY > 40);
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+}
+
+/** Formulário → wa.me com a mensagem montada. Sem número definido (contato.whatsapp null), abre o WhatsApp para escolher o contato. */
+export function initLeadForm(): void {
+  const form = document.getElementById('lead') as HTMLFormElement | null;
+  if (!form) return;
+  const status = form.querySelector<HTMLElement>('[data-form-status]') as HTMLElement;
+  form.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const data = new FormData(form);
+    const nome = String(data.get('nome') ?? '').trim();
+    if (!nome) {
+      status.textContent = 'Diga seu nome para o consultor saber com quem fala.';
+      form.querySelector<HTMLInputElement>('[name="nome"]')?.focus();
+      return;
+    }
+    const tip = emp.tipologias.find((t) => t.id === data.get('tipologia'));
+    const lines = [emp.contato.mensagemPadrao, `Nome: ${nome}`];
+    const tel = String(data.get('tel') ?? '').trim();
+    if (tel) lines.push(`Telefone: ${tel}`);
+    if (tip) lines.push(`Interesse: ${tip.nome} (${tip.areaPrivativa} m²)`);
+    const msg = String(data.get('msg') ?? '').trim();
+    if (msg) lines.push(msg);
+    const num = (emp.contato.whatsapp as string | null) ?? '';
+    const url = `https://wa.me/${num.replace(/\D/g, '')}?text=${encodeURIComponent(lines.join('\n'))}`;
+    status.textContent = 'Abrindo o WhatsApp…';
+    window.open(url, '_blank', 'noopener');
+  });
+}

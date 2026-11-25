@@ -1,0 +1,246 @@
+{
+  "nome": "Edifício Mirante",
+  "conceito": "Cada andar, uma vista.",
+  "perfil": "Residencial vertical de médio-alto padrão, torre única",
+  "endereco": {
+    "rua": "Rua das Acácias, 480",
+    "bairro": "Bairro Alto da Serra",
+    "cidade": "Vale Claro",
+    "uf": "RS",
+    "ficticio": true
+  },
+  "pavimentos": {
+    "tipo": 18,
+    "primeiroTipo": 2,
+    "terreo": "Térreo de lazer e hall",
+    "rooftop": "Rooftop com piscina"
+  },
+  "unidadesPorAndar": 4,
+  "faixasDeVista": [
+    {
+      "id": "baixa",
+      "nome": "Vista baixa",
+      "andares": [
+        2,
+        7
+      ]
+    },
+    {
+      "id": "media",
+      "nome": "Vista média",
+      "andares": [
+        8,
+        13
+      ]
+    },
+    {
+      "id": "alta",
+      "nome": "Vista alta",
+      "andares": [
+        14,
+        19
+      ]
+    }
+  ],
+  "tipologias": [
+    {
+      "id": "2q",
+      "nome": "2 dormitórios",
+      "suites": 1,
+      "areaPrivativa": 68,
+      "destaque": "Sacada com churrasqueira",
+      "ambientes": [
+        "Living integrado",
+        "Cozinha",
+        "Sacada com churrasqueira",
+        "Suíte",
+        "Dormitório",
+        "Banho social"
+      ]
+    },
+    {
+      "id": "3q",
+      "nome": "3 dormitórios",
+      "suites": 1,
+      "areaPrivativa": 98,
+      "destaque": "Sacada gourmet em L",
+      "ambientes": [
+        "Living integrado",
+        "Cozinha",
+        "Sacada gourmet em L",
+        "Suíte master",
+        "2 dormitórios",
+        "Banho social"
+      ]
+    }
+  ],
+  "diferenciais": [
+    {
+      "id": "rooftop",
+      "titulo": "Rooftop com piscina aquecida",
+      "texto": "O último andar é de todos: piscina com borda de vidro, deck e a cidade inteira ao fundo.",
+      "tour": "rooftop"
+    },
+    {
+      "id": "vista",
+      "titulo": "Cada andar, uma vista",
+      "texto": "Três faixas de altura, três paisagens. Você escolhe o andar e vê a vista dele antes de decidir.",
+      "tour": "sacada"
+    },
+    {
+      "id": "sacada",
+      "titulo": "Sacada que vira sala",
+      "texto": "Esquadrias piso-teto e sacadas integradas ao living, com churrasqueira ou gourmet em L.",
+      "tour": "living"
+    },
+    {
+      "id": "lazer",
+      "titulo": "Lazer no térreo e no topo",
+      "texto": "Academia, salão de festas e hall com pé-direito duplo.",
+      "tour": "hall"
+    }
+  ],
+  "ficha": [
+    {
+      "item": "Área do terreno",
+      "valor": "1.850 m²"
+    },
+    {
+      "item": "Pavimentos",
+      "valor": "Térreo + 18 tipo + rooftop"
+    },
+    {
+      "item": "Unidades",
+      "valor": "72 (4 por andar)"
+    },
+    {
+      "item": "Elevadores",
+      "valor": "2 sociais + 1 de serviço"
+    },
+    {
+      "item": "Vagas",
+      "valor": "1 ou 2 por unidade"
+    },
+    {
+      "item": "Pé-direito",
+      "valor": "2,70 m"
+    },
+    {
+      "item": "Previsão de entrega",
+      "valor": "Dezembro de 2028"
+    }
+  ],
+  "obra": [
+    {
+      "etapa": "Fundações",
+      "progresso": 100
+    },
+    {
+      "etapa": "Estrutura",
+      "progresso": 62
+    },
+    {
+      "etapa": "Alvenaria",
+      "progresso": 35
+    },
+    {
+      "etapa": "Fachada",
+      "progresso": 8
+    },
+    {
+      "etapa": "Acabamentos",
+      "progresso": 0
+    }
+  ],
+  "contato": {
+    "whatsapp": null,
+    "mensagemPadrao": "Olá! Quero saber mais sobre o Edifício Mirante."
+  },
+  "aviso": "Empreendimento fictício. Demonstração de apresentação imobiliária; nenhum dado corresponde a imóvel real.",
+  "lazer": [
+    {
+      "id": "rooftop",
+      "titulo": "Rooftop com piscina",
+      "texto": "Piscina aquecida com borda de vidro, deck e solário no 20º pavimento.",
+      "onde": "Rooftop",
+      "tour": "rooftop"
+    },
+    {
+      "id": "academia",
+      "titulo": "Academia",
+      "texto": "Equipada, com janelas para o jardim e luz natural o dia todo.",
+      "onde": "Térreo",
+      "tour": "academia"
+    },
+    {
+      "id": "salao",
+      "titulo": "Salão de festas",
+      "texto": "Cozinha de apoio, mesa para 24 pessoas e terraço coberto.",
+      "onde": "Térreo",
+      "tour": "salao"
+    },
+    {
+      "id": "hall",
+      "titulo": "Hall de entrada",
+      "texto": "Pé-direito duplo, pedra natural e recepção 24 horas.",
+      "onde": "Térreo",
+      "tour": "hall"
+    }
+  ],
+  "localizacao": {
+    "nota": "Mapa ilustrativo. Distâncias fictícias.",
+    "pontos": [
+      {
+        "nome": "Parque da Serra",
+        "tipo": "Parque",
+        "minutos": 4,
+        "modo": "a pé",
+        "x": 22,
+        "y": 30
+      },
+      {
+        "nome": "Escola Vale Claro",
+        "tipo": "Escola",
+        "minutos": 6,
+        "modo": "a pé",
+        "x": 70,
+        "y": 22
+      },
+      {
+        "nome": "Mercado Central",
+        "tipo": "Mercado",
+        "minutos": 3,
+        "modo": "a pé",
+        "x": 76,
+        "y": 64
+      },
+      {
+        "nome": "Hospital Regional",
+        "tipo": "Saúde",
+        "minutos": 8,
+        "modo": "de carro",
+        "x": 30,
+        "y": 78
+      },
+      {
+        "nome": "Centro",
+        "tipo": "Centro",
+        "minutos": 12,
+        "modo": "de carro",
+        "x": 88,
+        "y": 42
+      }
+    ]
+  },
+  "quartaParede": {
+    "titulo": "Isso foi uma demonstração.",
+    "texto": "É assim que o próximo lançamento da {nome} pode ser apresentado.",
+    "bullets": [
+      "O comprador escolhe a unidade na torre 3D e entra no decorado dela.",
+      "O tour 360° fica dentro do seu site, com a sua marca em volta.",
+      "Cada lead chega com unidade, andar, tipologia e ambientes vistos."
+    ],
+    "cta": "Quero conversar sobre o meu lançamento",
+    "assinatura": "Metup"
+  }
+}

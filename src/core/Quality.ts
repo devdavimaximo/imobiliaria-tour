@@ -1,0 +1,40 @@
+import { getGPUTier } from 'detect-gpu';
+import { DETECT_TIMEOUT_MS, FALLBACK_TIER, QUALITY_PRESETS, type QualityPreset, type Tier } from '../config/quality';
+
+export interface QualityResult {
+  preset: QualityPreset;
+  source: 'override' | 'detect-gpu' | 'fallback';
+  /** Detalhes da detecção (GPU, tier 0..3), para log em debug. */
+  detail?: string;
+}
+
+/** detect-gpu 0..3 → low/mid/high. Mobile nunca passa de mid. */
+function mapTier(gpuTier: number, isMobile: boolean): Tier {
+  let t: Tier = gpuTier >= 3 ? 'high' : gpuTier === 2 ? 'mid' : 'low';
+  if (isMobile && t === 'high') t = 'mid';
+  return t;
+}
+
+function timeout(ms: number): Promise<never> {
+  return new Promise((_, reject) => setTimeout(() => reject(new Error(`detect-gpu timeout ${ms}ms`)), ms));
+}
+
+/**
+ * Resolve o tier de qualidade. `override` (de ?tier=) vence sempre.
+ * TODO (M-16): downgrade em runtime se o FPS cair.
+ */
+export async function resolveQuality(override: Tier | null): Promise<QualityResult> {
+  if (override) return { preset: QUALITY_PRESETS[override], source: 'override' };
+
+  try {
+    const r = await Promise.race([getGPUTier(), timeout(DETECT_TIMEOUT_MS)]);
+    const tier = mapTier(r.tier, r.isMobile ?? false);
+    return {
+      preset: QUALITY_PRESETS[tier],
+      source: 'detect-gpu',
+      detail: `gpu="${r.gpu ?? '?'}" tier=${r.tier} type=${r.type} mobile=${r.isMobile ?? false} fps=${r.fps ?? '?'}`,
+    };
+  } catch (err) {
+    return { preset: QUALITY_PRESETS[FALLBACK_TIER], source: 'fallback', detail: String(err) };
+  }
+}

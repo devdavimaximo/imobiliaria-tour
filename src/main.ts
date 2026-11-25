@@ -1,0 +1,51 @@
+import { params } from './core/params';
+import { Scroll } from './core/Scroll';
+import { applyProspect, loadProspect } from './personalization/prospect';
+import { initLeadForm, initNav, renderSections } from './site/sections';
+import { initReveal } from './site/reveal';
+import { initTour } from './tour/open';
+
+/**
+ * Boot: site HTML primeiro (prospect → seções → scroll), 3D depois.
+ * O three/webgpu (~275 kB gzip) só baixa quando a página já carregou e ficou ociosa, para não pesar no LCP;
+ * com `?frame=` (npm run frames) entra na hora. `html[data-frame-ready]` é o sinal que o `npm run frames` espera.
+ */
+async function boot(): Promise<void> {
+  const prospect = await loadProspect();
+  applyProspect(prospect);
+  renderSections(prospect.slug ? prospect.nome : null);
+  initNav();
+  initLeadForm();
+
+  const scroll = new Scroll(document.getElementById('hero') as HTMLElement);
+  initReveal();
+  initTour(scroll);
+  document.fonts?.ready.then(() => scroll.refresh());
+
+  const start3d = () =>
+    import('./boot3d')
+      .then((m) => m.boot3d(scroll, prospect.slug))
+      .catch((e: unknown) => console.error('[mirante] 3D falhou', e));
+
+  if (params.frame) await start3d();
+  else {
+    // Até o 3D chegar, o Lenis anda pelo próprio rAF.
+    let raf = 0;
+    const tick = (t: number) => {
+      scroll.raf(t);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    // Primeira interação (rolar, tocar, mover o mouse, tecla) liga o 3D. Até a torre existir (M-4/M-5) o hero é só HTML/CSS;
+    // na M-5 entra um pôster estático da torre como LCP e o 3D assume por cima.
+    const evs = ['pointerdown', 'pointermove', 'wheel', 'touchstart', 'keydown', 'scroll'] as const;
+    const go = () => {
+      evs.forEach((e) => removeEventListener(e, go));
+      cancelAnimationFrame(raf);
+      void start3d();
+    };
+    evs.forEach((e) => addEventListener(e, go, { passive: true, once: true }));
+  }
+}
+
+boot().catch((e: unknown) => console.error('[mirante] boot falhou', e));
