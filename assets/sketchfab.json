@@ -1,0 +1,179 @@
+{
+  "_comentario": "Modelos do Sketchfab escolhidos na curadoria da M-7 (assets/curadoria-mirante.md). npm run fetch:sketchfab baixa os que faltam (exige SKETCHFAB_TOKEN). destino blender = fonte do render dos panoramas, não vai para public/.",
+  "modelos": {
+    "sofa_linho": {
+      "uid": "ac92f6e97eaa43c4ad6cb8f7c65ac43f",
+      "uso": "Sofá do living (3Q e 2Q)",
+      "ambiente": "living",
+      "itens": [
+        1
+      ],
+      "destino": "blender"
+    },
+    "luminaria_piso": {
+      "uid": "33eb258d9873435690254cfbb0ea46ec",
+      "uso": "Luminária de piso do living (acesa no render noturno)",
+      "ambiente": "living",
+      "itens": [
+        6
+      ],
+      "destino": "blender"
+    },
+    "cadeira_palhinha": {
+      "uid": "5323e6661eed4195bf248749a455189f",
+      "uso": "Cadeiras de jantar, escrivaninhas dos quartos e salão de festas",
+      "ambiente": "jantar, quartos, salao",
+      "itens": [
+        9,
+        27,
+        40
+      ],
+      "destino": "blender"
+    },
+    "pendente_papel": {
+      "uid": "59201bfda53440bbb8f4fce1e06fd531",
+      "uso": "Pendente do jantar e do salão de festas",
+      "ambiente": "jantar, salao",
+      "itens": [
+        10,
+        40
+      ],
+      "destino": "blender"
+    },
+    "monstera": {
+      "uid": "1ab9bf841df04c07b1819be596327629",
+      "uso": "Planta grande do living",
+      "ambiente": "living",
+      "itens": [
+        11
+      ],
+      "destino": "blender"
+    },
+    "livros": {
+      "uid": "198d3bdc5384426b9695394a82bc3825",
+      "uso": "Livros na mesa de centro, rack e criados-mudos",
+      "ambiente": "living, suite",
+      "itens": [
+        12
+      ],
+      "destino": "blender"
+    },
+    "banqueta_japandi": {
+      "uid": "92d1658dde9a41ec93880fea5d77105e",
+      "uso": "Banquetas da ilha (3Q)",
+      "ambiente": "cozinha",
+      "itens": [
+        15
+      ],
+      "destino": "blender"
+    },
+    "mesa_teca_externa": {
+      "uid": "12cf06b544574248bab985de436b15e2",
+      "uso": "Mesa e cadeiras da sacada gourmet",
+      "ambiente": "sacada",
+      "itens": [
+        19
+      ],
+      "destino": "blender"
+    },
+    "estar_fogo": {
+      "uid": "010bd90929894f32a7caa781c9f8f6a8",
+      "uso": "Lounge externo na quina da sacada",
+      "ambiente": "sacada",
+      "itens": [
+        20
+      ],
+      "destino": "blender"
+    },
+    "espreguicadeira_teca": {
+      "uid": "a150189e9a92485897ed2dcfc1856c17",
+      "uso": "Espreguiçadeira da sacada e da piscina do rooftop",
+      "ambiente": "sacada, rooftop",
+      "itens": [
+        21
+      ],
+      "destino": "blender"
+    },
+    "agave_vaso": {
+      "uid": "4c120037ed254c879265e0995c96964f",
+      "uso": "Plantas da sacada e do rooftop",
+      "ambiente": "sacada, rooftop",
+      "itens": [
+        22
+      ],
+      "destino": "blender"
+    },
+    "cama_casal": {
+      "uid": "eeafb24592f249f08f9576c2511272d8",
+      "uso": "Cama de casal das suítes (3Q e 2Q)",
+      "ambiente": "suite",
+      "itens": [
+        23
+      ],
+      "destino": "blender"
+    },
+    "cama_solteiro": {
+      "uid": "c7bea79b8c7a4b7c9ec5eadfa2529b9a",
+      "uso": "Camas dos quartos 2 e 3 e do dormitório do 2Q",
+      "ambiente": "quartos",
+      "itens": [
+        24
+      ],
+      "destino": "blender"
+    },
+    "toalha_dobrada": {
+      "uid": "c5f9e72edf7d4b5eaa2ec9b95c3b099d",
+      "uso": "Toalhas dos banhos",
+      "ambiente": "banhos",
+      "itens": [
+        30
+      ],
+      "destino": "blender"
+    },
+    "ombrelone": {
+      "uid": "280a65bca20b425e96617b0dd78cce21",
+      "uso": "Guarda-sol do rooftop",
+      "ambiente": "rooftop",
+      "itens": [
+        38
+      ],
+      "destino": "blender"
+    },
+    "esteira": {
+      "uid": "faed3a2a275b4fd68089e1d8bdfb7f89",
+      "uso": "Esteira da academia",
+      "ambiente": "academia",
+      "itens": [
+        39
+      ],
+      "destino": "blender"
+    },
+    "rack_halteres": {
+      "uid": "fa481412927e43dfbeab9f6da464c15b",
+      "uso": "Rack de halteres da academia",
+      "ambiente": "academia",
+      "itens": [
+        39
+      ],
+      "destino": "blender"
+    },
+    "banco_supino": {
+      "uid": "7d3f36991a0c41daa7b142a82fc10a3c",
+      "uso": "Banco da academia",
+      "ambiente": "academia",
+      "itens": [
+        39
+      ],
+      "destino": "blender"
+    },
+    "banco_travertino": {
+      "uid": "06d6076415b740dbab9d563efdd998ee",
+      "uso": "Banco do hall de entrada",
+      "ambiente": "hall",
+      "itens": [
+        41
+      ],
+      "destino": "blender"
+    }
+  }
+}

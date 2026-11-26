@@ -1,1 +1,1472 @@
-{ "assets": [] }
+{
+  "_comentario": "assets = brutos de terceiros (npm run assets regera; destino blender não vai para public/). itens = escolhas da curadoria da M-7 (todas ★), lidas pelo build_apartment.py na M-8.",
+  "itens": [
+    {
+      "n": 1,
+      "nome": "Sofá",
+      "opcao": "A",
+      "assets": [
+        "sofa_linho"
+      ]
+    },
+    {
+      "n": 2,
+      "nome": "Poltrona",
+      "opcao": "A",
+      "assets": [
+        "modern_arm_chair_01"
+      ]
+    },
+    {
+      "n": 3,
+      "nome": "Mesa de centro",
+      "opcao": "A",
+      "assets": [
+        "modern_coffee_table_01"
+      ]
+    },
+    {
+      "n": 4,
+      "nome": "Mesa lateral",
+      "opcao": "A",
+      "assets": [
+        "side_table_01"
+      ]
+    },
+    {
+      "n": 5,
+      "nome": "Tapete do living",
+      "opcao": "A",
+      "assets": [
+        "wool_boucle"
+      ],
+      "procedural": "Laje com borda arredondada na medida do tapete da planta"
+    },
+    {
+      "n": 6,
+      "nome": "Luminária de piso",
+      "opcao": "A",
+      "assets": [
+        "luminaria_piso"
+      ]
+    },
+    {
+      "n": 7,
+      "nome": "Painel e rack de TV",
+      "opcao": "A",
+      "assets": [
+        "oak_veneer_01"
+      ],
+      "procedural": "Painel ripado de freijó + rack suspenso + TV como placa preta sem marca"
+    },
+    {
+      "n": 8,
+      "nome": "Mesa de jantar",
+      "opcao": "A",
+      "assets": [
+        "oak_veneer_01"
+      ],
+      "procedural": "Tampo de freijó + base em lâmina, na medida de cada planta"
+    },
+    {
+      "n": 9,
+      "nome": "Cadeiras de jantar",
+      "opcao": "A",
+      "assets": [
+        "cadeira_palhinha"
+      ]
+    },
+    {
+      "n": 10,
+      "nome": "Pendente do jantar",
+      "opcao": "A",
+      "assets": [
+        "pendente_papel"
+      ]
+    },
+    {
+      "n": 11,
+      "nome": "Planta grande",
+      "opcao": "A",
+      "assets": [
+        "monstera"
+      ]
+    },
+    {
+      "n": 12,
+      "nome": "Objetos decorativos",
+      "opcao": "A",
+      "assets": [
+        "ceramic_vase_01",
+        "ceramic_vase_02",
+        "ceramic_vase_04",
+        "livros"
+      ]
+    },
+    {
+      "n": 13,
+      "nome": "Quadros",
+      "opcao": "A",
+      "assets": [],
+      "procedural": "Moldura fina + arte abstrata gerada por código na paleta do decorado"
+    },
+    {
+      "n": 14,
+      "nome": "Almofadas e manta",
+      "opcao": "A",
+      "assets": [
+        "throw_pillows_01",
+        "knitted_fleece"
+      ],
+      "procedural": "Manta dobrada procedural no braço do sofá"
+    },
+    {
+      "n": 15,
+      "nome": "Banquetas da ilha",
+      "opcao": "A",
+      "assets": [
+        "banqueta_japandi"
+      ]
+    },
+    {
+      "n": 16,
+      "nome": "Marcenaria, bancada e eletros da cozinha",
+      "opcao": "A",
+      "assets": [
+        "oak_veneer_01",
+        "marble_01"
+      ],
+      "procedural": "Armários lisos, bancada de pedra, cooktop, forno e geladeira de embutir sem marca"
+    },
+    {
+      "n": 17,
+      "nome": "Styling da cozinha",
+      "opcao": "A",
+      "assets": [
+        "wooden_cutting_board",
+        "wooden_bowl_01",
+        "lemon",
+        "food_pears_asian_01",
+        "jug_01"
+      ]
+    },
+    {
+      "n": 18,
+      "nome": "Churrasqueira e bancada gourmet",
+      "opcao": "A",
+      "assets": [
+        "marble_01"
+      ],
+      "procedural": "Churrasqueira em alvenaria revestida, coifa de inox, bancada com cuba"
+    },
+    {
+      "n": 19,
+      "nome": "Mesa externa e cadeiras",
+      "opcao": "A",
+      "assets": [
+        "mesa_teca_externa"
+      ]
+    },
+    {
+      "n": 20,
+      "nome": "Lounge externo",
+      "opcao": "A",
+      "assets": [
+        "estar_fogo"
+      ]
+    },
+    {
+      "n": 21,
+      "nome": "Espreguiçadeira",
+      "opcao": "A",
+      "assets": [
+        "espreguicadeira_teca"
+      ]
+    },
+    {
+      "n": 22,
+      "nome": "Plantas externas",
+      "opcao": "A",
+      "assets": [
+        "agave_vaso"
+      ]
+    },
+    {
+      "n": 23,
+      "nome": "Cama de casal",
+      "opcao": "A",
+      "assets": [
+        "cama_casal"
+      ]
+    },
+    {
+      "n": 24,
+      "nome": "Camas de solteiro",
+      "opcao": "A",
+      "assets": [
+        "cama_solteiro"
+      ]
+    },
+    {
+      "n": 25,
+      "nome": "Criados-mudos",
+      "opcao": "A",
+      "assets": [
+        "side_table_01"
+      ]
+    },
+    {
+      "n": 26,
+      "nome": "Luz de cabeceira",
+      "opcao": "A",
+      "assets": [
+        "modern_ceiling_lamp_01"
+      ]
+    },
+    {
+      "n": 27,
+      "nome": "Escrivaninha e cadeira",
+      "opcao": "A",
+      "assets": [
+        "oak_veneer_01",
+        "cadeira_palhinha"
+      ],
+      "procedural": "Tampo de freijó suspenso sob a janela"
+    },
+    {
+      "n": 28,
+      "nome": "Cortinas",
+      "opcao": "A",
+      "assets": [
+        "crepe_georgette",
+        "rough_linen"
+      ],
+      "procedural": "Cortina em onda + voil, altura e trilho na medida de cada janela"
+    },
+    {
+      "n": 29,
+      "nome": "Bancada, louças e metais dos banhos",
+      "opcao": "A",
+      "assets": [
+        "marble_01"
+      ],
+      "procedural": "Bancada esculpida, cuba de apoio, vaso suspenso, metais preto fosco"
+    },
+    {
+      "n": 30,
+      "nome": "Toalhas",
+      "opcao": "A",
+      "assets": [
+        "toalha_dobrada",
+        "terry_cloth"
+      ]
+    },
+    {
+      "n": 31,
+      "nome": "Box e espelho",
+      "opcao": "A",
+      "assets": [],
+      "procedural": "Box de vidro incolor com perfil preto + espelho com luz indireta"
+    },
+    {
+      "n": 32,
+      "nome": "Piso social e quartos",
+      "opcao": "A",
+      "assets": [
+        "laminate_floor_02"
+      ]
+    },
+    {
+      "n": 33,
+      "nome": "Porcelanato",
+      "opcao": "A",
+      "assets": [
+        "large_grey_tiles"
+      ]
+    },
+    {
+      "n": 34,
+      "nome": "Piso da sacada",
+      "opcao": "A",
+      "assets": [
+        "wood_floor_deck"
+      ]
+    },
+    {
+      "n": 35,
+      "nome": "Bancadas",
+      "opcao": "A",
+      "assets": [
+        "marble_01"
+      ]
+    },
+    {
+      "n": 36,
+      "nome": "Marcenaria",
+      "opcao": "A",
+      "assets": [
+        "oak_veneer_01"
+      ]
+    },
+    {
+      "n": 37,
+      "nome": "Kit de tecidos",
+      "opcao": "A",
+      "assets": [
+        "rough_linen",
+        "wool_boucle",
+        "cotton_jersey",
+        "terry_cloth",
+        "knitted_fleece"
+      ]
+    },
+    {
+      "n": 38,
+      "nome": "Guarda-sol do rooftop",
+      "opcao": "A",
+      "assets": [
+        "ombrelone"
+      ]
+    },
+    {
+      "n": 39,
+      "nome": "Academia",
+      "opcao": "A",
+      "assets": [
+        "esteira",
+        "rack_halteres",
+        "banco_supino"
+      ]
+    },
+    {
+      "n": 40,
+      "nome": "Salão de festas",
+      "opcao": "A",
+      "assets": [
+        "cadeira_palhinha",
+        "pendente_papel"
+      ],
+      "procedural": "Mesa para 24 procedural"
+    },
+    {
+      "n": 41,
+      "nome": "Hall de entrada",
+      "opcao": "A",
+      "assets": [
+        "banco_travertino"
+      ],
+      "procedural": "Balcão de recepção procedural em pedra"
+    }
+  ],
+  "assets": [
+    {
+      "id": "agave_vaso",
+      "tipo": "modelo",
+      "fonte": "Sketchfab",
+      "nome": "Agave Attenuata Potted Plant- Abigail Walling",
+      "autores": [
+        "awalling"
+      ],
+      "link": "https://sketchfab.com/3d-models/agave-attenuata-potted-plant-abigail-walling-4c120037ed254c879265e0995c96964f",
+      "licenca": "CC-BY-4.0",
+      "uso": "Plantas da sacada e do rooftop",
+      "ambiente": "sacada, rooftop",
+      "destino": "blender",
+      "itens": [
+        22
+      ],
+      "bruto": "assets/raw/sketchfab/agave_vaso",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      },
+      "brutoBytes": 3902867
+    },
+    {
+      "id": "banco_supino",
+      "tipo": "modelo",
+      "fonte": "Sketchfab",
+      "nome": "Weight Bench",
+      "autores": [
+        "Kroko.blend"
+      ],
+      "link": "https://sketchfab.com/3d-models/7d3f36991a0c41daa7b142a82fc10a3c",
+      "licenca": "CC-BY-4.0",
+      "uso": "Banco da academia",
+      "ambiente": "academia",
+      "destino": "blender",
+      "itens": [
+        39
+      ],
+      "pendente": "download: npm run fetch:sketchfab (exige SKETCHFAB_TOKEN)",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      }
+    },
+    {
+      "id": "banco_travertino",
+      "tipo": "modelo",
+      "fonte": "Sketchfab",
+      "nome": "The Zen Bench",
+      "autores": [
+        "ArchitectSheraaaz"
+      ],
+      "link": "https://sketchfab.com/3d-models/the-zen-bench-06d6076415b740dbab9d563efdd998ee",
+      "licenca": "CC-BY-4.0",
+      "uso": "Banco do hall de entrada",
+      "ambiente": "hall",
+      "destino": "blender",
+      "itens": [
+        41
+      ],
+      "bruto": "assets/raw/sketchfab/banco_travertino",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      },
+      "brutoBytes": 2097333
+    },
+    {
+      "id": "banqueta_japandi",
+      "tipo": "modelo",
+      "fonte": "Sketchfab",
+      "nome": "Japandi Bar Stool",
+      "autores": [
+        "Sketch Studio Mex"
+      ],
+      "link": "https://sketchfab.com/3d-models/japandi-bar-stool-92d1658dde9a41ec93880fea5d77105e",
+      "licenca": "CC-BY-4.0",
+      "uso": "Banquetas da ilha (3Q)",
+      "ambiente": "cozinha",
+      "destino": "blender",
+      "itens": [
+        15
+      ],
+      "bruto": "assets/raw/sketchfab/banqueta_japandi",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      },
+      "brutoBytes": 3557671
+    },
+    {
+      "id": "cadeira_palhinha",
+      "tipo": "modelo",
+      "fonte": "Sketchfab",
+      "nome": "Japandi Chair Wood And Wicker",
+      "autores": [
+        "Marek Glow"
+      ],
+      "link": "https://sketchfab.com/3d-models/japandi-chair-wood-and-wicker-5323e6661eed4195bf248749a455189f",
+      "licenca": "CC-BY-4.0",
+      "uso": "Cadeiras de jantar, escrivaninhas dos quartos e salão de festas",
+      "ambiente": "jantar, quartos, salao",
+      "destino": "blender",
+      "itens": [
+        9,
+        27,
+        40
+      ],
+      "bruto": "assets/raw/sketchfab/cadeira_palhinha",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      },
+      "brutoBytes": 4869056
+    },
+    {
+      "id": "cama_casal",
+      "tipo": "modelo",
+      "fonte": "Sketchfab",
+      "nome": "Game Ready - Double Bed",
+      "autores": [
+        "Allan-Jay Branscombe"
+      ],
+      "link": "https://sketchfab.com/3d-models/game-ready-double-bed-eeafb24592f249f08f9576c2511272d8",
+      "licenca": "CC-BY-4.0",
+      "uso": "Cama de casal das suítes (3Q e 2Q)",
+      "ambiente": "suite",
+      "destino": "blender",
+      "itens": [
+        23
+      ],
+      "bruto": "assets/raw/sketchfab/cama_casal",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      },
+      "brutoBytes": 2227299
+    },
+    {
+      "id": "cama_solteiro",
+      "tipo": "modelo",
+      "fonte": "Sketchfab",
+      "nome": "Single wooden bed",
+      "autores": [
+        "franckross"
+      ],
+      "link": "https://sketchfab.com/3d-models/c7bea79b8c7a4b7c9ec5eadfa2529b9a",
+      "licenca": "CC-BY-4.0",
+      "uso": "Camas dos quartos 2 e 3 e do dormitório do 2Q",
+      "ambiente": "quartos",
+      "destino": "blender",
+      "itens": [
+        24
+      ],
+      "pendente": "download: npm run fetch:sketchfab (exige SKETCHFAB_TOKEN)",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      }
+    },
+    {
+      "id": "ceramic_vase_01",
+      "tipo": "modelo",
+      "fonte": "Poly Haven",
+      "nome": "Ceramic Vase 01",
+      "autores": [
+        "James Ray Cock"
+      ],
+      "link": "https://polyhaven.com/a/ceramic_vase_01",
+      "licenca": "CC0",
+      "uso": "Vasos decorativos",
+      "ambiente": "living, suite",
+      "dimensoesM": [
+        0.205,
+        0.206,
+        0.401
+      ],
+      "destino": "blender",
+      "itens": [
+        12
+      ],
+      "bruto": "assets/raw/polyhaven/ceramic_vase_01",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      },
+      "brutoBytes": 707806
+    },
+    {
+      "id": "ceramic_vase_02",
+      "tipo": "modelo",
+      "fonte": "Poly Haven",
+      "nome": "Ceramic Vase 02",
+      "autores": [
+        "James Ray Cock"
+      ],
+      "link": "https://polyhaven.com/a/ceramic_vase_02",
+      "licenca": "CC0",
+      "uso": "Vasos decorativos",
+      "ambiente": "living, suite",
+      "dimensoesM": [
+        0.22,
+        0.221,
+        0.309
+      ],
+      "destino": "blender",
+      "itens": [
+        12
+      ],
+      "bruto": "assets/raw/polyhaven/ceramic_vase_02",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      },
+      "brutoBytes": 2127411
+    },
+    {
+      "id": "ceramic_vase_04",
+      "tipo": "modelo",
+      "fonte": "Poly Haven",
+      "nome": "Ceramic Vase 04",
+      "autores": [
+        "James Ray Cock"
+      ],
+      "link": "https://polyhaven.com/a/ceramic_vase_04",
+      "licenca": "CC0",
+      "uso": "Vasos decorativos",
+      "ambiente": "living, suite",
+      "dimensoesM": [
+        0.183,
+        0.182,
+        0.342
+      ],
+      "destino": "blender",
+      "itens": [
+        12
+      ],
+      "bruto": "assets/raw/polyhaven/ceramic_vase_04",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      },
+      "brutoBytes": 1600216
+    },
+    {
+      "id": "cotton_jersey",
+      "tipo": "textura",
+      "fonte": "Poly Haven",
+      "nome": "Cotton Jersey",
+      "autores": [
+        "colormass",
+        "Rico Cilliers"
+      ],
+      "link": "https://polyhaven.com/a/cotton_jersey",
+      "licenca": "CC0",
+      "uso": "Roupa de cama",
+      "ambiente": "suite, quartos",
+      "dimensoesM": [
+        0.264,
+        0.264
+      ],
+      "destino": "blender",
+      "itens": [
+        37
+      ],
+      "bruto": "assets/raw/polyhaven/cotton_jersey",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      },
+      "brutoBytes": 4665499
+    },
+    {
+      "id": "crepe_georgette",
+      "tipo": "textura",
+      "fonte": "Poly Haven",
+      "nome": "Crepe Georgette",
+      "autores": [
+        "colormass",
+        "Rico Cilliers"
+      ],
+      "link": "https://polyhaven.com/a/crepe_georgette",
+      "licenca": "CC0",
+      "uso": "Voil das cortinas",
+      "ambiente": "todos",
+      "dimensoesM": [
+        0.261,
+        0.266
+      ],
+      "destino": "blender",
+      "itens": [
+        28
+      ],
+      "bruto": "assets/raw/polyhaven/crepe_georgette",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      },
+      "brutoBytes": 4024277
+    },
+    {
+      "id": "espreguicadeira_teca",
+      "tipo": "modelo",
+      "fonte": "Sketchfab",
+      "nome": "teak sun lounger",
+      "autores": [
+        "nonsenseblve"
+      ],
+      "link": "https://sketchfab.com/3d-models/teak-sun-lounger-a150189e9a92485897ed2dcfc1856c17",
+      "licenca": "CC-BY-4.0",
+      "uso": "Espreguiçadeira da sacada e da piscina do rooftop",
+      "ambiente": "sacada, rooftop",
+      "destino": "blender",
+      "itens": [
+        21
+      ],
+      "bruto": "assets/raw/sketchfab/espreguicadeira_teca",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      },
+      "brutoBytes": 309432
+    },
+    {
+      "id": "estar_fogo",
+      "tipo": "modelo",
+      "fonte": "Sketchfab",
+      "nome": "Modern Industrial Outdoor Sofa Set",
+      "autores": [
+        "Ulug'bek"
+      ],
+      "link": "https://sketchfab.com/3d-models/modern-industrial-outdoor-sofa-set-010bd90929894f32a7caa781c9f8f6a8",
+      "licenca": "CC-BY-4.0",
+      "uso": "Lounge externo na quina da sacada",
+      "ambiente": "sacada",
+      "destino": "blender",
+      "itens": [
+        20
+      ],
+      "bruto": "assets/raw/sketchfab/estar_fogo",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      },
+      "brutoBytes": 2026838
+    },
+    {
+      "id": "esteira",
+      "tipo": "modelo",
+      "fonte": "Sketchfab",
+      "nome": "Treadmill Machine",
+      "autores": [
+        "Sousinho"
+      ],
+      "link": "https://sketchfab.com/3d-models/faed3a2a275b4fd68089e1d8bdfb7f89",
+      "licenca": "CC-BY-4.0",
+      "uso": "Esteira da academia",
+      "ambiente": "academia",
+      "destino": "blender",
+      "itens": [
+        39
+      ],
+      "pendente": "download: npm run fetch:sketchfab (exige SKETCHFAB_TOKEN)",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      }
+    },
+    {
+      "id": "food_pears_asian_01",
+      "tipo": "modelo",
+      "fonte": "Poly Haven",
+      "nome": "Pears Asian 01",
+      "autores": [
+        "Amal Kumar"
+      ],
+      "link": "https://polyhaven.com/a/food_pears_asian_01",
+      "licenca": "CC0",
+      "uso": "Peras na fruteira",
+      "ambiente": "cozinha",
+      "dimensoesM": [
+        0.156,
+        0.178,
+        0.11
+      ],
+      "destino": "blender",
+      "itens": [
+        17
+      ],
+      "bruto": "assets/raw/polyhaven/food_pears_asian_01",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      },
+      "brutoBytes": 5229177
+    },
+    {
+      "id": "jug_01",
+      "tipo": "modelo",
+      "fonte": "Poly Haven",
+      "nome": "Jug 01",
+      "autores": [
+        "Kuutti Siitonen"
+      ],
+      "link": "https://polyhaven.com/a/jug_01",
+      "licenca": "CC0",
+      "uso": "Jarra de cerâmica na bancada",
+      "ambiente": "cozinha",
+      "dimensoesM": [
+        0.275,
+        0.168,
+        0.211
+      ],
+      "destino": "blender",
+      "itens": [
+        17
+      ],
+      "bruto": "assets/raw/polyhaven/jug_01",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      },
+      "brutoBytes": 4830916
+    },
+    {
+      "id": "knitted_fleece",
+      "tipo": "textura",
+      "fonte": "Poly Haven",
+      "nome": "Knitted Fleece",
+      "autores": [
+        "colormass",
+        "Rico Cilliers"
+      ],
+      "link": "https://polyhaven.com/a/knitted_fleece",
+      "licenca": "CC0",
+      "uso": "Manta de tricô (sofá e peseira da cama)",
+      "ambiente": "living, suite",
+      "dimensoesM": [
+        0.266,
+        0.27
+      ],
+      "destino": "blender",
+      "itens": [
+        14,
+        37
+      ],
+      "bruto": "assets/raw/polyhaven/knitted_fleece",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      },
+      "brutoBytes": 5865977
+    },
+    {
+      "id": "laminate_floor_02",
+      "tipo": "textura",
+      "fonte": "Poly Haven",
+      "nome": "Laminate Floor 02",
+      "autores": [
+        "Dario Barresi",
+        "Charlotte Baglioni"
+      ],
+      "link": "https://polyhaven.com/a/laminate_floor_02",
+      "licenca": "CC0",
+      "uso": "Piso vinílico amadeirado (social e quartos)",
+      "ambiente": "living, quartos",
+      "dimensoesM": [
+        1.7,
+        1.7
+      ],
+      "destino": "blender",
+      "itens": [
+        32
+      ],
+      "bruto": "assets/raw/polyhaven/laminate_floor_02",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      },
+      "brutoBytes": 4337200
+    },
+    {
+      "id": "large_grey_tiles",
+      "tipo": "textura",
+      "fonte": "Poly Haven",
+      "nome": "Large Grey Tiles",
+      "autores": [
+        "Rob Tuytel"
+      ],
+      "link": "https://polyhaven.com/a/large_grey_tiles",
+      "licenca": "CC0",
+      "uso": "Porcelanato (banhos, cozinha, serviço)",
+      "ambiente": "banhos, cozinha",
+      "dimensoesM": [
+        3,
+        3
+      ],
+      "destino": "blender",
+      "itens": [
+        33
+      ],
+      "bruto": "assets/raw/polyhaven/large_grey_tiles",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      },
+      "brutoBytes": 2441630
+    },
+    {
+      "id": "lemon",
+      "tipo": "modelo",
+      "fonte": "Poly Haven",
+      "nome": "Lemon",
+      "autores": [
+        "Kuutti Siitonen"
+      ],
+      "link": "https://polyhaven.com/a/lemon",
+      "licenca": "CC0",
+      "uso": "Limões na fruteira",
+      "ambiente": "cozinha",
+      "dimensoesM": [
+        0.069,
+        0.068,
+        0.095
+      ],
+      "destino": "blender",
+      "itens": [
+        17
+      ],
+      "bruto": "assets/raw/polyhaven/lemon",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      },
+      "brutoBytes": 5730341
+    },
+    {
+      "id": "livros",
+      "tipo": "modelo",
+      "fonte": "Sketchfab",
+      "nome": "Book Stack",
+      "autores": [
+        "Visthétique"
+      ],
+      "link": "https://sketchfab.com/3d-models/book-stack-198d3bdc5384426b9695394a82bc3825",
+      "licenca": "CC-BY-4.0",
+      "uso": "Livros na mesa de centro, rack e criados-mudos",
+      "ambiente": "living, suite",
+      "destino": "blender",
+      "itens": [
+        12
+      ],
+      "bruto": "assets/raw/sketchfab/livros",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      },
+      "brutoBytes": 965902
+    },
+    {
+      "id": "luminaria_piso",
+      "tipo": "modelo",
+      "fonte": "Sketchfab",
+      "nome": "Floor Lamp",
+      "autores": [
+        "bilgehan.korkmaz"
+      ],
+      "link": "https://sketchfab.com/3d-models/floor-lamp-33eb258d9873435690254cfbb0ea46ec",
+      "licenca": "CC-BY-4.0",
+      "uso": "Luminária de piso do living (acesa no render noturno)",
+      "ambiente": "living",
+      "destino": "blender",
+      "itens": [
+        6
+      ],
+      "bruto": "assets/raw/sketchfab/luminaria_piso",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      },
+      "brutoBytes": 2370447
+    },
+    {
+      "id": "marble_01",
+      "tipo": "textura",
+      "fonte": "Poly Haven",
+      "nome": "Marble 01",
+      "autores": [
+        "Rob Tuytel"
+      ],
+      "link": "https://polyhaven.com/a/marble_01",
+      "licenca": "CC0",
+      "uso": "Bancadas (cozinha, banhos, gourmet)",
+      "ambiente": "cozinha, banhos, sacada",
+      "dimensoesM": [
+        1.5,
+        1.5
+      ],
+      "destino": "blender",
+      "itens": [
+        35
+      ],
+      "bruto": "assets/raw/polyhaven/marble_01",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      },
+      "brutoBytes": 1434635
+    },
+    {
+      "id": "mesa_teca_externa",
+      "tipo": "modelo",
+      "fonte": "Sketchfab",
+      "nome": "Wooden Dining Table Set",
+      "autores": [
+        "aziseptian"
+      ],
+      "link": "https://sketchfab.com/3d-models/12cf06b544574248bab985de436b15e2",
+      "licenca": "CC-BY-4.0",
+      "uso": "Mesa e cadeiras da sacada gourmet",
+      "ambiente": "sacada",
+      "destino": "blender",
+      "itens": [
+        19
+      ],
+      "pendente": "download: npm run fetch:sketchfab (exige SKETCHFAB_TOKEN)",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      }
+    },
+    {
+      "id": "modern_arm_chair_01",
+      "tipo": "modelo",
+      "fonte": "Poly Haven",
+      "nome": "Modern Arm Chair 01",
+      "autores": [
+        "Vibrant Nordic"
+      ],
+      "link": "https://polyhaven.com/a/modern_arm_chair_01",
+      "licenca": "CC0",
+      "uso": "Poltrona do living e do hall",
+      "ambiente": "living, hall",
+      "dimensoesM": [
+        0.82,
+        0.987,
+        1.023
+      ],
+      "destino": "blender",
+      "itens": [
+        2
+      ],
+      "bruto": "assets/raw/polyhaven/modern_arm_chair_01",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      },
+      "brutoBytes": 9222492
+    },
+    {
+      "id": "modern_ceiling_lamp_01",
+      "tipo": "modelo",
+      "fonte": "Poly Haven",
+      "nome": "Modern Ceiling Lamp 01",
+      "autores": [
+        "James Ray Cock"
+      ],
+      "link": "https://polyhaven.com/a/modern_ceiling_lamp_01",
+      "licenca": "CC0",
+      "uso": "Pendentes de cabeceira das suítes",
+      "ambiente": "suite",
+      "dimensoesM": [
+        0.432,
+        0.432,
+        0.952
+      ],
+      "destino": "blender",
+      "itens": [
+        26
+      ],
+      "bruto": "assets/raw/polyhaven/modern_ceiling_lamp_01",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      },
+      "brutoBytes": 1074101
+    },
+    {
+      "id": "modern_coffee_table_01",
+      "tipo": "modelo",
+      "fonte": "Poly Haven",
+      "nome": "Modern Coffee Table 01",
+      "autores": [
+        "Amin"
+      ],
+      "link": "https://polyhaven.com/a/modern_coffee_table_01",
+      "licenca": "CC0",
+      "uso": "Mesa de centro do living",
+      "ambiente": "living",
+      "dimensoesM": [
+        1.202,
+        0.6,
+        0.39
+      ],
+      "destino": "blender",
+      "itens": [
+        3
+      ],
+      "bruto": "assets/raw/polyhaven/modern_coffee_table_01",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      },
+      "brutoBytes": 4701907
+    },
+    {
+      "id": "monstera",
+      "tipo": "modelo",
+      "fonte": "Sketchfab",
+      "nome": "Monstera Deliciosa Potted Mid-Century plant",
+      "autores": [
+        "Giora"
+      ],
+      "link": "https://sketchfab.com/3d-models/monstera-deliciosa-potted-mid-century-plant-1ab9bf841df04c07b1819be596327629",
+      "licenca": "CC-BY-4.0",
+      "uso": "Planta grande do living",
+      "ambiente": "living",
+      "destino": "blender",
+      "itens": [
+        11
+      ],
+      "bruto": "assets/raw/sketchfab/monstera",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      },
+      "brutoBytes": 8187693
+    },
+    {
+      "id": "oak_veneer_01",
+      "tipo": "textura",
+      "fonte": "Poly Haven",
+      "nome": "Oak Veneer 01",
+      "autores": [
+        "Jenelle van Heerden"
+      ],
+      "link": "https://polyhaven.com/a/oak_veneer_01",
+      "licenca": "CC0",
+      "uso": "Marcenaria (painel, armários, mesa, nichos)",
+      "ambiente": "todos",
+      "dimensoesM": [
+        1.83,
+        1.83
+      ],
+      "destino": "blender",
+      "itens": [
+        7,
+        8,
+        16,
+        27,
+        36
+      ],
+      "bruto": "assets/raw/polyhaven/oak_veneer_01",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      },
+      "brutoBytes": 4299147
+    },
+    {
+      "id": "ombrelone",
+      "tipo": "modelo",
+      "fonte": "Sketchfab",
+      "nome": "Floating Parasol Sunshade Patio Umbrella",
+      "autores": [
+        "k3v1nc0"
+      ],
+      "link": "https://sketchfab.com/3d-models/floating-parasol-sunshade-patio-umbrella-280a65bca20b425e96617b0dd78cce21",
+      "licenca": "CC-BY-4.0",
+      "uso": "Guarda-sol do rooftop",
+      "ambiente": "rooftop",
+      "destino": "blender",
+      "itens": [
+        38
+      ],
+      "bruto": "assets/raw/sketchfab/ombrelone",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      },
+      "brutoBytes": 7894846
+    },
+    {
+      "id": "pendente_papel",
+      "tipo": "modelo",
+      "fonte": "Sketchfab",
+      "nome": "Rice Paper Lamp",
+      "autores": [
+        "ceciliebn"
+      ],
+      "link": "https://sketchfab.com/3d-models/59201bfda53440bbb8f4fce1e06fd531",
+      "licenca": "CC-BY-4.0",
+      "uso": "Pendente do jantar e do salão de festas",
+      "ambiente": "jantar, salao",
+      "destino": "blender",
+      "itens": [
+        10,
+        40
+      ],
+      "pendente": "download: npm run fetch:sketchfab (exige SKETCHFAB_TOKEN)",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      }
+    },
+    {
+      "id": "rack_halteres",
+      "tipo": "modelo",
+      "fonte": "Sketchfab",
+      "nome": "Weight Room Set 2",
+      "autores": [
+        "Tytan"
+      ],
+      "link": "https://sketchfab.com/3d-models/fa481412927e43dfbeab9f6da464c15b",
+      "licenca": "CC-BY-4.0",
+      "uso": "Rack de halteres da academia",
+      "ambiente": "academia",
+      "destino": "blender",
+      "itens": [
+        39
+      ],
+      "pendente": "download: npm run fetch:sketchfab (exige SKETCHFAB_TOKEN)",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      }
+    },
+    {
+      "id": "rough_linen",
+      "tipo": "textura",
+      "fonte": "Poly Haven",
+      "nome": "Rough Linen",
+      "autores": [
+        "colormass",
+        "Rico Cilliers"
+      ],
+      "link": "https://polyhaven.com/a/rough_linen",
+      "licenca": "CC0",
+      "uso": "Linho: sofá, almofadas e cortinas",
+      "ambiente": "todos",
+      "dimensoesM": [
+        0.271,
+        0.271
+      ],
+      "destino": "blender",
+      "itens": [
+        28,
+        37
+      ],
+      "bruto": "assets/raw/polyhaven/rough_linen",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      },
+      "brutoBytes": 5715913
+    },
+    {
+      "id": "side_table_01",
+      "tipo": "modelo",
+      "fonte": "Poly Haven",
+      "nome": "Side Table 01",
+      "autores": [
+        "James Ray Cock"
+      ],
+      "link": "https://polyhaven.com/a/side_table_01",
+      "licenca": "CC0",
+      "uso": "Mesa lateral do living e criados-mudos",
+      "ambiente": "living, suite",
+      "dimensoesM": [
+        0.55,
+        0.45,
+        0.551
+      ],
+      "destino": "blender",
+      "itens": [
+        4,
+        25
+      ],
+      "bruto": "assets/raw/polyhaven/side_table_01",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      },
+      "brutoBytes": 1555316
+    },
+    {
+      "id": "sofa_linho",
+      "tipo": "modelo",
+      "fonte": "Sketchfab",
+      "nome": "Modern  Sofa",
+      "autores": [
+        "3dimentionalben"
+      ],
+      "link": "https://sketchfab.com/3d-models/ac92f6e97eaa43c4ad6cb8f7c65ac43f",
+      "licenca": "CC-BY-4.0",
+      "uso": "Sofá do living (3Q e 2Q)",
+      "ambiente": "living",
+      "destino": "blender",
+      "itens": [
+        1
+      ],
+      "pendente": "download: npm run fetch:sketchfab (exige SKETCHFAB_TOKEN)",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      }
+    },
+    {
+      "id": "terry_cloth",
+      "tipo": "textura",
+      "fonte": "Poly Haven",
+      "nome": "Terry Cloth",
+      "autores": [
+        "colormass",
+        "Rico Cilliers"
+      ],
+      "link": "https://polyhaven.com/a/terry_cloth",
+      "licenca": "CC0",
+      "uso": "Felpa das toalhas",
+      "ambiente": "banhos",
+      "dimensoesM": [
+        0.367,
+        0.363
+      ],
+      "destino": "blender",
+      "itens": [
+        30,
+        37
+      ],
+      "bruto": "assets/raw/polyhaven/terry_cloth",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      },
+      "brutoBytes": 6120060
+    },
+    {
+      "id": "throw_pillows_01",
+      "tipo": "modelo",
+      "fonte": "Poly Haven",
+      "nome": "Throw Pillows 01",
+      "autores": [
+        "Serhii Khromov"
+      ],
+      "link": "https://polyhaven.com/a/throw_pillows_01",
+      "licenca": "CC0",
+      "uso": "Almofadas (estampa trocada por linho e bouclé)",
+      "ambiente": "living, suite, sacada",
+      "dimensoesM": [
+        1.022,
+        0.627,
+        0.45
+      ],
+      "destino": "blender",
+      "itens": [
+        14
+      ],
+      "bruto": "assets/raw/polyhaven/throw_pillows_01",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      },
+      "brutoBytes": 4460191
+    },
+    {
+      "id": "toalha_dobrada",
+      "tipo": "modelo",
+      "fonte": "Sketchfab",
+      "nome": "Folded Towel",
+      "autores": [
+        "Nicothin"
+      ],
+      "link": "https://sketchfab.com/3d-models/c5f9e72edf7d4b5eaa2ec9b95c3b099d",
+      "licenca": "CC-BY-4.0",
+      "uso": "Toalhas dos banhos",
+      "ambiente": "banhos",
+      "destino": "blender",
+      "itens": [
+        30
+      ],
+      "pendente": "download: npm run fetch:sketchfab (exige SKETCHFAB_TOKEN)",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      }
+    },
+    {
+      "id": "wood_floor_deck",
+      "tipo": "textura",
+      "fonte": "Poly Haven",
+      "nome": "Wood Floor Deck",
+      "autores": [
+        "Dimitrios Savva"
+      ],
+      "link": "https://polyhaven.com/a/wood_floor_deck",
+      "licenca": "CC0",
+      "uso": "Deck da sacada",
+      "ambiente": "sacada",
+      "dimensoesM": [
+        1.8,
+        1.8
+      ],
+      "destino": "blender",
+      "itens": [
+        34
+      ],
+      "bruto": "assets/raw/polyhaven/wood_floor_deck",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      },
+      "brutoBytes": 5189375
+    },
+    {
+      "id": "wooden_bowl_01",
+      "tipo": "modelo",
+      "fonte": "Poly Haven",
+      "nome": "Wooden Bowl 01",
+      "autores": [
+        "Oliver Harries"
+      ],
+      "link": "https://polyhaven.com/a/wooden_bowl_01",
+      "licenca": "CC0",
+      "uso": "Fruteira da cozinha",
+      "ambiente": "cozinha",
+      "dimensoesM": [
+        0.313,
+        0.309,
+        0.094
+      ],
+      "destino": "blender",
+      "itens": [
+        17
+      ],
+      "bruto": "assets/raw/polyhaven/wooden_bowl_01",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      },
+      "brutoBytes": 6466474
+    },
+    {
+      "id": "wooden_cutting_board",
+      "tipo": "modelo",
+      "fonte": "Poly Haven",
+      "nome": "Wooden Cutting Board",
+      "autores": [
+        "Kuutti Siitonen"
+      ],
+      "link": "https://polyhaven.com/a/wooden_cutting_board",
+      "licenca": "CC0",
+      "uso": "Styling da cozinha",
+      "ambiente": "cozinha",
+      "dimensoesM": [
+        0.45,
+        0.247,
+        0.041
+      ],
+      "destino": "blender",
+      "itens": [
+        17
+      ],
+      "bruto": "assets/raw/polyhaven/wooden_cutting_board",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      },
+      "brutoBytes": 8082574
+    },
+    {
+      "id": "wool_boucle",
+      "tipo": "textura",
+      "fonte": "Poly Haven",
+      "nome": "Wool Boucle",
+      "autores": [
+        "colormass",
+        "Rico Cilliers"
+      ],
+      "link": "https://polyhaven.com/a/wool_boucle",
+      "licenca": "CC0",
+      "uso": "Tapete do living e tecido da poltrona/almofadas",
+      "ambiente": "living",
+      "dimensoesM": [
+        0.315,
+        0.39
+      ],
+      "destino": "blender",
+      "itens": [
+        5,
+        37
+      ],
+      "bruto": "assets/raw/polyhaven/wool_boucle",
+      "bytes": {
+        "alto": 0,
+        "baixo": 0
+      },
+      "brutoBytes": 7437515
+    }
+  ]
+}

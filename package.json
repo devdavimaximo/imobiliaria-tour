@@ -13,7 +13,9 @@
     "frames": "node tools/frames/frames.mjs",
     "tiles": "node tools/panos/tiles.mjs",
     "bake": "node tools/blender/bake.mjs",
-    "poster": "node tools/frames/poster.mjs"
+    "poster": "node tools/frames/poster.mjs",
+    "fetch:sketchfab": "node tools/assets/fetch-sketchfab.mjs",
+    "panos": "node tools/blender/panos.mjs"
   },
   "dependencies": {
     "@photo-sphere-viewer/core": "5.15.1",

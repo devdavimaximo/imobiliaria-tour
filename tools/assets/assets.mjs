@@ -16,6 +16,9 @@
  *              centralizado, escala em metros (`escala` no source.json) → texturas KTX2 → Meshopt.
  *              Primitivas que não são triângulos (arestas exportadas como linhas) são descartadas.
  *
+ *  - destino "blender" (source.json): fonte do render dos panoramas (build_apartment.py / render_panos.py), não vai
+ *              para public/; só entra no manifest e nos créditos, com o caminho do bruto. Não precisa do ktx.
+ *
  * Licença primeiro (regra 12): pasta sem `source.json`, ou com licença diferente de CC0/CC-BY, é recusada.
  * Ao fim, atualiza `assets/manifest.json` (mescla: entradas cujo bruto não está nesta máquina são mantidas, já que
  * `assets/raw/` não vai para o git) e regera a tabela de `assets/CREDITS.md`.
@@ -62,9 +65,10 @@ function findKtx() {
 }
 
 const KTX = findKtx();
-if (!KTX) {
-  console.error('✖ `ktx` (KTX-Software) não encontrado. Instale em https://github.com/KhronosGroup/KTX-Software/releases ou defina KTX_BIN.');
-  process.exit(1);
+/** O ktx só é exigido quando há textura/modelo para o site (assets de destino "blender" não passam por ele). */
+function ktx() {
+  if (!KTX) throw new Error('`ktx` (KTX-Software) não encontrado. Instale em https://github.com/KhronosGroup/KTX-Software/releases ou defina KTX_BIN.');
+  return KTX;
 }
 
 /** Perfis de codificação. `linear` = dados (normal, ORM); senão cor sRGB. */
@@ -85,7 +89,7 @@ async function toKtx2(input, out, size, profile, tmp) {
   const pot = (n) => 2 ** Math.round(Math.log2(Math.max(4, n)));
   await img.resize(pot((meta.width ?? size) * scale), pot((meta.height ?? size) * scale), { fit: 'fill', kernel: 'lanczos3' }).png().toFile(png);
   await mkdir(dirname(out), { recursive: true });
-  await run(KTX, ['create', ...ENCODE[profile], '--generate-mipmap', png, out]);
+  await run(ktx(), ['create', ...ENCODE[profile], '--generate-mipmap', png, out]);
   return (await stat(out)).size;
 }
 
@@ -388,6 +392,12 @@ async function newestMtime(dir) {
   return t;
 }
 
+async function dirBytes(dir) {
+  let n = 0;
+  for (const e of await readdir(dir, { withFileTypes: true, recursive: true })) if (e.isFile()) n += (await stat(join(e.parentPath ?? e.path, e.name))).size;
+  return n;
+}
+
 async function upToDate(outputs, srcTime) {
   if (force) return false;
   for (const o of outputs) {
@@ -422,6 +432,13 @@ async function processSource(dir, tmp) {
     ...(src.estilo ? { estilo: src.estilo } : {}),
     ...(src.dimensoesM ? { dimensoesM: src.dimensoesM } : {}),
   };
+
+  if (src.destino === 'blender') {
+    const bytes = await dirBytes(dir);
+    const bruto = relative(ROOT, dir).replaceAll('\\', '/');
+    console.log(`· blender ${src.tipo} ${id}: ${KB(bytes)} em ${bruto}`);
+    return { ...entry, destino: 'blender', ...(src.itens ? { itens: src.itens } : {}), bruto, bytes: { alto: 0, baixo: 0 }, brutoBytes: bytes };
+  }
 
   if (src.tipo === 'textura') {
     const base = join(PUBLIC, 'textures', id);
@@ -507,10 +524,12 @@ async function processSource(dir, tmp) {
 async function writeCredits(assets) {
   const md = await readFile(CREDITS, 'utf8').catch(() => '# Créditos de assets de terceiros\n');
   const head = md.split(/\n\| Asset \|/)[0].trimEnd();
+  // Linhas escritas à mão (sem `id`, ex.: panoramas de teste da M-3) continuam na tabela.
+  const manual = md.split('\n').filter((l) => l.startsWith('| ') && !l.startsWith('| Asset |') && !/\(`[a-z0-9_-]+`\)/.test(l));
   const rows = [...assets]
     .sort((a, b) => a.id.localeCompare(b.id))
     .map((a) => `| ${a.nome} (\`${a.id}\`) | ${a.autores.join(', ') || '—'} | ${a.link} | ${a.licenca} | ${a.uso ?? a.tipo} |`);
-  const table = ['| Asset | Autor | Link | Licença | Onde é usado |', '|---|---|---|---|---|', ...rows].join('\n');
+  const table = ['| Asset | Autor | Link | Licença | Onde é usado |', '|---|---|---|---|---|', ...manual, ...rows].join('\n');
   await writeFile(CREDITS, `${head}\n\n${table}\n`);
 }
 
@@ -532,7 +551,9 @@ try {
   }
   const assets = [...byId.values()].sort((a, b) => a.id.localeCompare(b.id));
   const total = assets.reduce((s, a) => ({ alto: s.alto + a.bytes.alto, baixo: s.baixo + a.bytes.baixo }), { alto: 0, baixo: 0 });
-  await writeFile(MANIFEST, JSON.stringify({ assets }, null, 2) + '\n');
+  // Chaves além de "assets" (ex.: "itens" da curadoria da M-7) são preservadas.
+  const { assets: _antigos, ...resto } = manifest;
+  await writeFile(MANIFEST, JSON.stringify({ ...resto, assets }, null, 2) + '\n');
   if (Object.keys(skies).length) {
     const prev = JSON.parse(await readFile(SKIES_JSON, 'utf8').catch(() => '{}'));
     await writeFile(SKIES_JSON, JSON.stringify({ ...prev, ...skies }, null, 2) + '\n');
