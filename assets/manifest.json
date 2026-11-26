@@ -280,9 +280,8 @@
       "n": 33,
       "nome": "Porcelanato",
       "opcao": "A",
-      "assets": [
-        "large_grey_tiles"
-      ]
+      "assets": [],
+      "procedural": "Placas 120 × 60 cm cinza-claro acetinadas, junta de 3 mm (textura de tijolo do Blender em metros: piso e paredes)"
     },
     {
       "n": 34,
@@ -851,16 +850,14 @@
       ],
       "link": "https://polyhaven.com/a/large_grey_tiles",
       "licenca": "CC0",
-      "uso": "Porcelanato (banhos, cozinha, serviço)",
+      "uso": "Fora de uso desde a M-8 (porcelanato virou procedural; a textura é pedra externa envelhecida)",
       "ambiente": "banhos, cozinha",
       "dimensoesM": [
         3,
         3
       ],
       "destino": "blender",
-      "itens": [
-        33
-      ],
+      "itens": [],
       "bruto": "assets/raw/polyhaven/large_grey_tiles",
       "bytes": {
         "alto": 0,

@@ -26,7 +26,7 @@
 | Jug 01 (`jug_01`) | Kuutti Siitonen | https://polyhaven.com/a/jug_01 | CC0 | Jarra de cerâmica na bancada |
 | Knitted Fleece (`knitted_fleece`) | colormass, Rico Cilliers | https://polyhaven.com/a/knitted_fleece | CC0 | Manta de tricô (sofá e peseira da cama) |
 | Laminate Floor 02 (`laminate_floor_02`) | Dario Barresi, Charlotte Baglioni | https://polyhaven.com/a/laminate_floor_02 | CC0 | Piso vinílico amadeirado (social e quartos) |
-| Large Grey Tiles (`large_grey_tiles`) | Rob Tuytel | https://polyhaven.com/a/large_grey_tiles | CC0 | Porcelanato (banhos, cozinha, serviço) |
+| Large Grey Tiles (`large_grey_tiles`) | Rob Tuytel | https://polyhaven.com/a/large_grey_tiles | CC0 | Fora de uso desde a M-8 (porcelanato virou procedural; a textura é pedra externa envelhecida) |
 | Lemon (`lemon`) | Kuutti Siitonen | https://polyhaven.com/a/lemon | CC0 | Limões na fruteira |
 | Book Stack (`livros`) | Visthétique | https://sketchfab.com/3d-models/book-stack-198d3bdc5384426b9695394a82bc3825 | CC-BY-4.0 | Livros na mesa de centro, rack e criados-mudos |
 | Floor Lamp (`luminaria_piso`) | bilgehan.korkmaz | https://sketchfab.com/3d-models/floor-lamp-33eb258d9873435690254cfbb0ea46ec | CC-BY-4.0 | Luminária de piso do living (acesa no render noturno) |

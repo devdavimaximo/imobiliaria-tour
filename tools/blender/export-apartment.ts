@@ -18,7 +18,7 @@ const ROOT = resolve(import.meta.dirname, '..', '..');
 const M = torre.massa;
 const PORTA_H = 2.1;
 /** Alturas reais (m) das peças escaladas pela altura: o retângulo da planta é só a pegada. */
-const ALT = { cadeira: 0.8, banqueta: 0.76 };
+const ALT = { cadeira: 0.8, banqueta: 0.65 }; // banqueta: assento de balcão para a ilha de 0,90 m (0,76 é altura de bar)
 
 /** Luz de dia dos interiores (≈ 15 h, sol de noroeste entrando pela fachada norte). Direção que aponta PARA o sol. */
 const SOL_DIA = (() => {
@@ -255,10 +255,16 @@ function pecas(p: Planta): Peca[] {
       }
     }
     if (m.t === 'box') {
+      // Toalhas dobradas na ponta livre da bancada do mesmo banho (antes ficavam soltas num canto, flutuando).
       const a = ambienteDe(p, ...centro(m.r));
-      if (a) {
-        const r = a.rects[0]!;
-        out.push(assetOu('toalha_dobrada', [r[2] - 0.45, r[1] + 0.05, r[2] - 0.1, r[1] + 0.35], 0.86, 's', 'fit', undefined, { proc: 'toalha', r: [r[2] - 0.45, r[1] + 0.05, r[2] - 0.1, r[1] + 0.35], y: 0.86, h: 0.08, mat: 'felpa' }));
+      const cuba = a && p.moveis.find((c) => c.t === 'cuba' && ambienteDe(p, ...centro(c.r)) === a);
+      if (cuba) {
+        // A cuba é um cilindro central de raio 0,36 × lado menor (build_apartment.py): a toalha cabe no espaço até ela.
+        const [x0, z0, x1, z1] = cuba.r, alongX = x1 - x0 >= z1 - z0;
+        const len = alongX ? x1 - x0 : z1 - z0, raio = 0.36 * Math.min(x1 - x0, z1 - z0);
+        const prof = Math.min(0.3, (len - 2 * raio) / 2 - 0.07);
+        const tr: Rect = alongX ? [x0 + 0.04, z0 + 0.06, x0 + 0.04 + prof, z1 - 0.06] : [x0 + 0.06, z0 + 0.04, x1 - 0.06, z0 + 0.04 + prof];
+        out.push(assetOu('toalha_dobrada', tr, 0.83, 's', 'fit', undefined, { proc: 'toalha', r: tr, y: 0.83, h: 0.08, mat: 'felpa' }));
       }
     }
   }

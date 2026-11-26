@@ -110,7 +110,7 @@
         ],
         "nos": [
           { "id": "living", "nome": "Living", "pos": [10.1, 6.7] },
-          { "id": "cozinha", "nome": "Cozinha", "pos": [9.5, 3.15] },
+          { "id": "cozinha", "nome": "Cozinha", "pos": [9.45, 1.27] },
           { "id": "sacada", "nome": "Sacada", "pos": [12.4, 9.7] },
           { "id": "suite", "nome": "Suíte", "pos": [-1.8, 5.9] },
           { "id": "quarto2", "nome": "Quarto 2", "pos": [2.6, 5.1] },

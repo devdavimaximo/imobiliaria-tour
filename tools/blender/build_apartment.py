@@ -62,7 +62,6 @@ TEX = os.path.join(ROOT, "assets", "raw", "polyhaven")
 # 3º campo: tingimento (multiplica) ou, com "=", cor sólida no lugar do albedo (só relevo e rugosidade da textura).
 TEXTURAS = {
     "piso_madeira": ("laminate_floor_02", 2.0, None),
-    "porcelanato": ("large_grey_tiles", 1.2, "+2.3"),
     "deck": ("wood_floor_deck", 2.0, "+1.0"),
     "marmore": ("marble_01", 1.6, None),
     "freijo": ("oak_veneer_01", 1.4, None),
@@ -187,6 +186,52 @@ def mat(name):
             bsdf.inputs["Roughness"].default_value = 0.0
             bsdf.inputs["Transmission Weight"].default_value = 1.0
             bsdf.inputs["IOR"].default_value = 1.45
+        MATS[name] = m
+        return m
+    if name == "porcelanato":
+        # Porcelanato procedural: placas 120 × 60 cm, junta de 3 mm. (A textura large_grey_tiles da curadoria é pedra
+        # externa envelhecida, com musgo na junta: no banho parecia castelo.) Coordenadas em metros: no piso (x, y),
+        # nas paredes (x + y, z) — cada parede é paralela a um eixo, então x + y corre ao longo dela.
+        m, nt, bsdf = principled(name)
+        tc = nt.nodes.new("ShaderNodeTexCoord")
+        sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+        nt.links.new(tc.outputs["Object"], sep.inputs[0])
+        geo = nt.nodes.new("ShaderNodeNewGeometry")
+        nsep = nt.nodes.new("ShaderNodeSeparateXYZ")
+        nt.links.new(geo.outputs["Normal"], nsep.inputs[0])
+        nabs = nt.nodes.new("ShaderNodeMath")
+        nabs.operation = "ABSOLUTE"
+        nt.links.new(nsep.outputs["Z"], nabs.inputs[0])
+        soma = nt.nodes.new("ShaderNodeMath")
+        soma.operation = "ADD"
+        nt.links.new(sep.outputs["X"], soma.inputs[0])
+        nt.links.new(sep.outputs["Y"], soma.inputs[1])
+        parede = nt.nodes.new("ShaderNodeCombineXYZ")
+        nt.links.new(soma.outputs[0], parede.inputs["X"])
+        nt.links.new(sep.outputs["Z"], parede.inputs["Y"])
+        piso = nt.nodes.new("ShaderNodeCombineXYZ")
+        nt.links.new(sep.outputs["X"], piso.inputs["X"])
+        nt.links.new(sep.outputs["Y"], piso.inputs["Y"])
+        mv = nt.nodes.new("ShaderNodeMix")
+        mv.data_type = "VECTOR"
+        nt.links.new(nabs.outputs[0], mv.inputs["Factor"])
+        nt.links.new(parede.outputs[0], mv.inputs[4])
+        nt.links.new(piso.outputs[0], mv.inputs[5])
+        br = nt.nodes.new("ShaderNodeTexBrick")
+        br.offset = 0.0
+        br.squash_frequency = 1
+        br.inputs["Scale"].default_value = 1.0
+        br.inputs["Mortar Size"].default_value = 0.003
+        br.inputs["Mortar Smooth"].default_value = 0.2
+        br.inputs["Bias"].default_value = 0.0
+        br.inputs["Brick Width"].default_value = 1.2
+        br.inputs["Row Height"].default_value = 0.6
+        br.inputs["Color1"].default_value = lin("#d3cfc8")
+        br.inputs["Color2"].default_value = lin("#cbc7bf")
+        br.inputs["Mortar"].default_value = lin("#a9a59e")
+        nt.links.new(mv.outputs[1], br.inputs["Vector"])
+        nt.links.new(br.outputs["Color"], bsdf.inputs["Base Color"])
+        bsdf.inputs["Roughness"].default_value = 0.28
         MATS[name] = m
         return m
     cor, rough, metal = CORES.get(name, ("#ff00ff", 0.5, 0.0))
@@ -486,6 +531,13 @@ def proc_piece(p, y0, d):
         box(nm + "_louca", x0 + 0.05, y + 0.22, z0 + 0.02, x1 - 0.05, y + 0.4, z1 - 0.02, "ceramica", bevel=0.06)
     elif k == "escrivaninha":
         box(nm, x0, y + h - 0.03, z0, x1, y + h, z1, "freijo")
+        # Dois painéis laterais (a mesa fica diante do vidro: não há parede para fixá-la em balanço).
+        if (x1 - x0) >= (z1 - z0):
+            for xx in (x0 + 0.03, x1 - 0.055):
+                box(nm + "_lateral", xx, y, z0 + 0.03, xx + 0.025, y + h - 0.03, z1 - 0.03, "freijo")
+        else:
+            for zz in (z0 + 0.03, z1 - 0.055):
+                box(nm + "_lateral", x0 + 0.03, y, zz, x1 - 0.03, y + h - 0.03, zz + 0.025, "freijo")
     elif k == "churrasqueira":
         box(nm + "_base", x0, y, z0, x1, y + h, z1, "pedra_cinza", bevel=0.004)
         front = f
@@ -537,11 +589,21 @@ def build(d):
     boxes_obj("deck_longo", [[min(xm, xe), y0, min(gz, ze), max(xm, xe), y0 + 0.02, max(gz, ze)]], "deck")
     boxes_obj("deck_curto", [[min(gx, xe), y0, min(zr, gz), max(gx, xe), y0 + 0.02, max(zr, gz)]], "deck")
 
-    # Paredes (espessura 0,12 m; as pontas avançam meia espessura para fechar os cantos).
+    # Paredes (espessura 0,12 m; as pontas avançam quase meia espessura para fechar os cantos). A ponta fica 3 mm
+    # DENTRO da parede vizinha: terminando exatamente na face dela, as duas faces coplanares saíam pretas no Cycles.
+    # Ponta que dá para um vão de porta não avança (estreitaria o vão e ficaria coplanar com a verga).
     t = 0.06
+    ext = t - 0.003
+    vergas = [w for w in d["paredes"] if w["y0"] > 0]
+
+    def junto_vao(w, x):
+        return any(v["h"] == w["h"] and abs(v["c"] - w["c"]) < 1e-6 and (abs(v["lo"] - x) < 1e-6 or abs(v["hi"] - x) < 1e-6) for v in vergas)
+
     walls = []
     for w in d["paredes"]:
-        lo, hi = w["lo"] - (t if w["y0"] == 0 else 0), w["hi"] + (t if w["y0"] == 0 else 0)
+        cheia = w["y0"] == 0
+        lo = w["lo"] - (ext if cheia and not junto_vao(w, w["lo"]) else 0)
+        hi = w["hi"] + (ext if cheia and not junto_vao(w, w["hi"]) else 0)
         yy0, yy1 = y0 + w["y0"], y0 + w["y1"]
         walls.append([lo, yy0, w["c"] - t, hi, yy1, w["c"] + t] if w["h"] else [w["c"] - t, yy0, lo, w["c"] + t, yy1, hi])
     boxes_obj("paredes", walls, "pintura")
