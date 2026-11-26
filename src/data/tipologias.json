@@ -1,0 +1,219 @@
+{
+  "_comentario": "Plantas das tipologias (fonte única: desenho, áreas e nós do tour). Metros nos eixos da torre (x leste, z norte, origem no centro da laje; ver src/tower/geometry.ts). A planta é desenhada no final de referência; o outro final da tipologia é a rotação de 180°. Áreas não são digitadas: saem dos retângulos (src/site/plantaSvg.ts). nos[].pos = [x, z]; altura da câmera = alturaOlho. M-6: 3Q versão A (cozinha aberta) e 2Q aprovados.",
+  "peDireito": 2.7,
+  "alturaOlho": 1.58,
+  "tipologias": [
+    {
+      "id": "3q",
+      "nome": "3 dormitórios",
+      "suites": 1,
+      "destaque": "Sacada gourmet em L",
+      "finais": ["02", "04"],
+      "resumo": [
+        "Living e jantar com cozinha aberta",
+        "Sacada gourmet em L",
+        "Suíte master com closet",
+        "2 dormitórios",
+        "Banho social",
+        "Lavanderia e despensa"
+      ],
+      "planta": {
+        "final": "02",
+        "ambientes": [
+          { "id": "living", "nome": "Living e jantar", "tipo": "social", "rects": [ [6.9, 3.6, 12.9, 7.9] ], "rotulo": [10.6, 6], "no": "living" },
+          {
+            "id": "cozinha",
+            "nome": "Cozinha",
+            "tipo": "servico",
+            "rects": [
+              [7.6, 0, 10.9, 3.6],
+              [10.9, 1.6, 12.9, 3.6]
+            ],
+            "rotulo": [9.6, 1.25],
+            "no": "cozinha"
+          },
+          { "id": "lavanderia", "nome": "Lavanderia", "tipo": "servico", "rects": [ [10.9, 0, 12.9, 1.6] ], "rotulo": [11.9, 0.95] },
+          { "id": "despensa", "nome": "Despensa", "tipo": "servico", "rects": [ [5.8, 0, 7.6, 1.4] ], "rotulo": [6.7, 0.95] },
+          { "id": "banho", "nome": "Banho", "tipo": "banho", "rects": [ [5.8, 1.4, 7.6, 3.6] ], "rotulo": [6.55, 2.75] },
+          {
+            "id": "circulacao",
+            "nome": "Hall",
+            "tipo": "circulacao",
+            "rects": [
+              [4.4, 1, 5.8, 3.6],
+              [1.2, 3.6, 6.9, 4.6]
+            ],
+            "rotulo": [5.1, 2.6]
+          },
+          { "id": "dorm3", "nome": "Dormitório 3", "tipo": "intimo", "rects": [ [4.05, 4.6, 6.9, 7.9] ], "rotulo": [5.6, 5.3], "no": "quarto3" },
+          { "id": "dorm2", "nome": "Dormitório 2", "tipo": "intimo", "rects": [ [1.2, 4.6, 4.05, 7.9] ], "rotulo": [2.5, 5.3], "no": "quarto2" },
+          { "id": "closet", "nome": "Closet", "tipo": "intimo", "rects": [ [-0.6, 3.6, 1.2, 5.3] ], "rotulo": [0.3, 4.05] },
+          { "id": "banhosuite", "nome": "Banho suíte", "tipo": "banho", "rects": [ [-0.6, 5.3, 1.2, 7.9] ], "rotulo": [0.3, 6.45], "no": "banho" },
+          { "id": "suite", "nome": "Suíte master", "tipo": "intimo", "rects": [ [-4.4, 3.6, -0.6, 7.9] ], "rotulo": [-1.9, 4.75], "no": "suite" }
+        ],
+        "abertos": [
+          [7.6, 3.6, 12.9, 3.6],
+          [6.9, 3.6, 6.9, 4.6],
+          [4.4, 3.6, 5.8, 3.6]
+        ],
+        "entrada": { "p": [4.65, 1], "eixo": "x", "w": 0.9, "lado": 1 },
+        "portas": [
+          { "p": [6, 3.6], "eixo": "x", "w": 0.7, "lado": -1 },
+          { "p": [7.6, 0.35], "eixo": "z", "w": 0.7, "lado": -1 },
+          { "p": [11.2, 1.6], "eixo": "x", "w": 0.75, "lado": -1, "dob": true },
+          { "p": [4.25, 4.6], "eixo": "x", "w": 0.8, "lado": 1 },
+          { "p": [3.1, 4.6], "eixo": "x", "w": 0.8, "lado": 1, "dob": true },
+          { "p": [1.2, 3.7], "eixo": "z", "w": 0.8, "lado": -1 },
+          { "p": [-0.6, 3.7], "eixo": "z", "w": 0.8, "lado": -1 },
+          { "p": [0.35, 5.3], "eixo": "x", "w": 0.7, "lado": 1, "dob": true },
+          { "p": [7.6, 7.9], "eixo": "x", "w": 4.4, "lado": 1, "correr": true },
+          { "p": [12.9, 4.3], "eixo": "z", "w": 3, "lado": 1, "correr": true }
+        ],
+        "moveis": [
+          { "t": "tapete", "r": [9.7, 4.95, 12.5, 7.1] },
+          { "t": "sofa", "r": [9.8, 4, 12.4, 4.9], "f": "n" },
+          { "t": "poltrona", "r": [12, 5.5, 12.75, 6.3], "f": "o" },
+          { "t": "mesa", "r": [10.4, 5.6, 11.6, 6.3] },
+          { "t": "mesa", "r": [7.4, 5.3, 9, 6.3], "n": 6 },
+          { "t": "planta", "r": [7, 7.3, 7.55, 7.85] },
+          { "t": "bancada", "r": [7.65, 0.02, 10.85, 0.64] },
+          { "t": "cuba", "r": [8, 0.08, 9, 0.58] },
+          { "t": "cooktop", "r": [9.5, 0.08, 10.2, 0.58] },
+          { "t": "ilha", "r": [8.3, 1.9, 10.6, 2.75] },
+          { "t": "armario", "r": [11, 2.95, 12.85, 3.55] },
+          { "t": "tanque", "r": [12.25, 0.05, 12.85, 0.6] },
+          { "t": "armario", "r": [10.95, 0.05, 12.1, 0.68] },
+          { "t": "armario", "r": [5.85, 0.05, 7.55, 0.55] },
+          { "t": "box", "r": [5.85, 1.45, 6.85, 2.4] },
+          { "t": "vaso", "r": [7.05, 1.5, 7.55, 2.15], "f": "o" },
+          { "t": "cuba", "r": [7.05, 2.45, 7.55, 3.3] },
+          { "t": "solteiro", "r": [1.25, 5.9, 3.15, 6.85], "f": "l" },
+          { "t": "escrivaninha", "r": [1.3, 7.3, 2.7, 7.85] },
+          { "t": "armario", "r": [3.45, 5.5, 4, 7.85] },
+          { "t": "solteiro", "r": [4.95, 5.9, 6.85, 6.85], "f": "o" },
+          { "t": "escrivaninha", "r": [5.4, 7.3, 6.8, 7.85] },
+          { "t": "armario", "r": [4.1, 5.5, 4.65, 7.85] },
+          { "t": "casal", "r": [-4.35, 5, -2.35, 6.6], "f": "l" },
+          { "t": "tapete", "r": [-3, 4.5, -1.3, 7.1] },
+          { "t": "poltrona", "r": [-1.5, 6.95, -0.75, 7.75], "f": "o" },
+          { "t": "armario", "r": [-4.35, 3.65, -1.7, 4.2] },
+          { "t": "armario", "r": [-0.55, 4.7, 0.25, 5.25] },
+          { "t": "box", "r": [-0.55, 6.85, 0.55, 7.85] },
+          { "t": "vaso", "r": [0.6, 6, 1.15, 6.65], "f": "o" },
+          { "t": "cuba", "r": [-0.55, 5.45, -0.05, 6.65] },
+          { "t": "churrasqueira", "r": [6.55, 7.95, 7.25, 9.4], "f": "l" },
+          { "t": "bancada", "r": [6.55, 9.4, 7.25, 11.2] },
+          { "t": "mesa", "r": [8.6, 9.2, 10.6, 10.1], "n": 6 },
+          { "t": "sofa", "r": [13.3, 10.35, 15.9, 11.15], "f": "s" },
+          { "t": "espreguicadeira", "r": [15.2, 4, 16, 6], "f": "s" },
+          { "t": "planta", "r": [15.5, 8.3, 16.1, 8.9] }
+        ],
+        "nos": [
+          { "id": "living", "nome": "Living", "pos": [10.1, 6.7] },
+          { "id": "cozinha", "nome": "Cozinha", "pos": [9.5, 3.15] },
+          { "id": "sacada", "nome": "Sacada", "pos": [12.4, 9.7] },
+          { "id": "suite", "nome": "Suíte", "pos": [-1.8, 5.9] },
+          { "id": "quarto2", "nome": "Quarto 2", "pos": [2.6, 5.1] },
+          { "id": "quarto3", "nome": "Quarto 3", "pos": [5.6, 5.1] },
+          { "id": "banho", "nome": "Banho", "pos": [0.4, 6.2] }
+        ]
+      }
+    },
+    {
+      "id": "2q",
+      "nome": "2 dormitórios",
+      "suites": 1,
+      "destaque": "Sacada em L com churrasqueira",
+      "finais": ["01", "03"],
+      "resumo": [
+        "Living, jantar e cozinha",
+        "Sacada em L com churrasqueira",
+        "Suíte",
+        "Dormitório",
+        "Banho social",
+        "Área de serviço"
+      ],
+      "planta": {
+        "final": "01",
+        "ambientes": [
+          {
+            "id": "living",
+            "nome": "Living, jantar e cozinha",
+            "tipo": "social",
+            "rects": [
+              [-12.9, 3.5, -7.6, 7.9]
+            ],
+            "rotulo": [-10.3, 7.3],
+            "no": "living"
+          },
+          { "id": "servico", "nome": "Serviço", "tipo": "servico", "rects": [ [-7.6, 3.5, -5.8, 4.6] ], "rotulo": [-6.7, 4.1] },
+          { "id": "dorm2", "nome": "Dormitório", "tipo": "intimo", "rects": [ [-7.6, 4.6, -4.4, 7.9] ], "rotulo": [-6, 5.35], "no": "quarto2" },
+          {
+            "id": "circulacao",
+            "nome": "Hall",
+            "tipo": "circulacao",
+            "rects": [
+              [-5.8, 1, -4.4, 3.5],
+              [-9.3, 2.2, -5.8, 3.5],
+              [-5.8, 3.5, -4.4, 4.6]
+            ],
+            "rotulo": [-5.1, 2]
+          },
+          { "id": "suite", "nome": "Suíte", "tipo": "intimo", "rects": [ [-12.9, 0, -9.3, 3.5] ], "rotulo": [-10.4, 2.95], "no": "suite" },
+          { "id": "banhosuite", "nome": "Banho suíte", "tipo": "banho", "rects": [ [-9.3, 0, -7.5, 2.2] ], "rotulo": [-8.4, 1.5] },
+          { "id": "banho", "nome": "Banho", "tipo": "banho", "rects": [ [-7.5, 0, -5.8, 2.2] ], "rotulo": [-6.65, 1.5], "no": "banho" }
+        ],
+        "abertos": [
+          [-9.3, 3.5, -7.6, 3.5]
+        ],
+        "entrada": { "p": [-5.55, 1], "eixo": "x", "w": 0.9, "lado": 1, "dob": true },
+        "portas": [
+          { "p": [-7.6, 3.55], "eixo": "z", "w": 1, "lado": -1, "correr": true },
+          { "p": [-5.6, 4.6], "eixo": "x", "w": 0.8, "lado": 1 },
+          { "p": [-9.3, 2.4], "eixo": "z", "w": 0.8, "lado": -1, "dob": true },
+          { "p": [-9.3, 1.3], "eixo": "z", "w": 0.7, "lado": 1, "dob": true },
+          { "p": [-7.2, 2.2], "eixo": "x", "w": 0.7, "lado": -1 },
+          { "p": [-12.3, 7.9], "eixo": "x", "w": 4.4, "lado": 1, "correr": true },
+          { "p": [-12.9, 4.2], "eixo": "z", "w": 3, "lado": -1, "correr": true }
+        ],
+        "moveis": [
+          { "t": "tapete", "r": [-12.6, 4.6, -10.2, 6.9] },
+          { "t": "sofa", "r": [-12.75, 4.3, -11.85, 6.7], "f": "l" },
+          { "t": "mesa", "r": [-11.3, 5.2, -10.6, 5.9] },
+          { "t": "mesa", "r": [-9.7, 4.3, -8.9, 5.7], "n": 4 },
+          { "t": "bancada", "r": [-8.22, 4.7, -7.62, 7.85] },
+          { "t": "cuba", "r": [-8.17, 5, -7.67, 5.9] },
+          { "t": "cooktop", "r": [-8.17, 6.5, -7.67, 7.2] },
+          { "t": "tanque", "r": [-6.35, 4, -5.85, 4.55] },
+          { "t": "armario", "r": [-7, 3.55, -6.4, 4.55] },
+          { "t": "solteiro", "r": [-6.4, 6.5, -4.45, 7.45], "f": "o" },
+          { "t": "escrivaninha", "r": [-7.55, 7.3, -6.6, 7.85] },
+          { "t": "armario", "r": [-7.55, 4.65, -6.95, 6.8] },
+          { "t": "casal", "r": [-11.9, 0.05, -10.3, 2.05], "f": "n" },
+          { "t": "armario", "r": [-12.85, 2.9, -10, 3.45] },
+          { "t": "box", "r": [-9.25, 0.05, -8.3, 1] },
+          { "t": "vaso", "r": [-8.1, 0.05, -7.55, 0.7], "f": "n" },
+          { "t": "cuba", "r": [-8.3, 1.65, -7.55, 2.15] },
+          { "t": "box", "r": [-6.8, 0.05, -5.85, 1] },
+          { "t": "vaso", "r": [-7.45, 0.05, -6.9, 0.7], "f": "n" },
+          { "t": "cuba", "r": [-7.45, 1.65, -6.6, 2.15] },
+          { "t": "churrasqueira", "r": [-7.2, 7.95, -6.55, 9.4], "f": "o" },
+          { "t": "bancada", "r": [-7.2, 9.4, -6.55, 11] },
+          { "t": "mesa", "r": [-10.4, 9.2, -8.6, 10.1], "n": 6 },
+          { "t": "poltrona", "r": [-14.6, 10.3, -13.8, 11.1], "f": "s" },
+          { "t": "poltrona", "r": [-15.7, 10.3, -14.9, 11.1], "f": "s" },
+          { "t": "espreguicadeira", "r": [-16, 4, -15.2, 6], "f": "s" },
+          { "t": "planta", "r": [-16.1, 8.3, -15.5, 8.9] }
+        ],
+        "nos": [
+          { "id": "living", "nome": "Living", "pos": [-10.6, 4.3] },
+          { "id": "cozinha", "nome": "Cozinha", "pos": [-9, 6.6] },
+          { "id": "sacada", "nome": "Sacada", "pos": [-12, 9.7] },
+          { "id": "suite", "nome": "Suíte", "pos": [-10.9, 2.6] },
+          { "id": "quarto2", "nome": "Quarto 2", "pos": [-6, 5.6] },
+          { "id": "banho", "nome": "Banho", "pos": [-6.6, 1.5] }
+        ]
+      }
+    }
+  ]
+}

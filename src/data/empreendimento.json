@@ -1,7 +1,7 @@
 {
   "nome": "Edifício Mirante",
   "conceito": "Cada andar, uma vista.",
-  "perfil": "Residencial vertical de médio-alto padrão, torre única",
+  "perfil": "Residencial vertical de alto padrão, torre única",
   "endereco": {
     "rua": "Rua das Acácias, 480",
     "bairro": "Bairro Alto da Serra",
@@ -39,38 +39,6 @@
       "andares": [
         14,
         19
-      ]
-    }
-  ],
-  "tipologias": [
-    {
-      "id": "2q",
-      "nome": "2 dormitórios",
-      "suites": 1,
-      "areaPrivativa": 68,
-      "destaque": "Sacada com churrasqueira",
-      "ambientes": [
-        "Living integrado",
-        "Cozinha",
-        "Sacada com churrasqueira",
-        "Suíte",
-        "Dormitório",
-        "Banho social"
-      ]
-    },
-    {
-      "id": "3q",
-      "nome": "3 dormitórios",
-      "suites": 1,
-      "areaPrivativa": 98,
-      "destaque": "Sacada gourmet em L",
-      "ambientes": [
-        "Living integrado",
-        "Cozinha",
-        "Sacada gourmet em L",
-        "Suíte master",
-        "2 dormitórios",
-        "Banho social"
       ]
     }
   ],

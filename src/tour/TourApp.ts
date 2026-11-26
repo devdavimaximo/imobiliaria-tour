@@ -9,6 +9,7 @@ import '@photo-sphere-viewer/map-plugin/index.css';
 import '@photo-sphere-viewer/virtual-tour-plugin/index.css';
 import './tour.css';
 import empreendimento from '../data/empreendimento.json';
+import { tipologia } from '../site/tipologias';
 import tourData from '../data/tour.json';
 import { writeTourState, type TourState } from './link';
 
@@ -64,7 +65,7 @@ export class TourApp {
     private onClose: () => void,
   ) {
     this.nodeId = conj.inicio;
-    const tip = empreendimento.tipologias.find((t) => t.id === conj.tipologia);
+    const tip = tipologia(conj.tipologia);
     this.root = document.createElement('div');
     this.root.className = 'tour';
     this.root.setAttribute('role', 'dialog');
@@ -74,7 +75,7 @@ export class TourApp {
       <header class="tour__top">
         <div class="tour__ctx">
           <span class="tour__brand">${esc(empreendimento.nome)}</span>
-          <span class="tour__meta">${esc(conj.nome)}${tip ? ` · ${tip.areaPrivativa} m²` : ''} · <b data-tour-room></b></span>
+          <span class="tour__meta">${esc(conj.nome)}${tip ? ` · ${tip.area.privativa} m²` : ''} · <b data-tour-room></b></span>
         </div>
         ${conj.teste ? '<span class="tour__tag" title="Panoramas CC0 do Poly Haven no lugar dos renders">Prévia · panoramas de teste</span>' : ''}
         <button class="tour__close" type="button" aria-label="Fechar o tour">

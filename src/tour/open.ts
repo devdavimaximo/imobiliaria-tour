@@ -48,6 +48,12 @@ export function initTour(scroll: Scroll): void {
   const soon = document.getElementById('tour-soon');
   if (soon) soon.textContent = 'Prévia com panoramas de teste. O decorado renderizado entra em produção.';
 
+  // Plantas (src/site/sections.ts) e outras seções pedem o tour num nó específico.
+  addEventListener('mirante:abrir-tour', (e) => {
+    const d = (e as CustomEvent<{ tour: string; no: string | null; opener?: HTMLElement }>).detail;
+    void open({ tour: d.tour, no: d.no, yaw: null, pitch: null }, d.opener);
+  });
+
   const initial = readTourState();
   if (initial) void open(initial);
 }

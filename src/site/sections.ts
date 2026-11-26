@@ -1,4 +1,7 @@
 import emp from '../data/empreendimento.json';
+import tourData from '../data/tour.json';
+import { areaAmb, fmtM2, plantaSVG } from './plantaSvg';
+import { TIPOLOGIAS, tipologia } from './tipologias';
 
 /**
  * Shell do site (M-2): preenche as seções 4.1–4.10 a partir de `empreendimento.json` (fonte única).
@@ -34,7 +37,7 @@ export function renderSections(prospectNome: string | null): void {
   fill('hero-facts', (el) => {
     const facts: [string, string][] = [
       [String(emp.pavimentos.tipo), 'pavimentos tipo'],
-      [emp.tipologias.map((t) => `${t.areaPrivativa}`).join(' e ') + ' m²', 'área privativa'],
+      [[...TIPOLOGIAS].sort((a, b) => a.area.privativa - b.area.privativa).map((t) => `${t.area.privativa}`).join(' e ') + ' m²', 'área privativa'],
       [String(total), 'unidades'],
     ];
     for (const [v, k] of facts) {
@@ -75,21 +78,7 @@ export function renderSections(prospectNome: string | null): void {
     }
   });
 
-  fill('tipologias', (el) => {
-    for (const t of emp.tipologias) {
-      const card = h('article', 'planta');
-      const head = h('header', 'planta__head');
-      head.append(h('p', 'eyebrow', t.id.toUpperCase()), h('h3', 'planta__t', t.nome));
-      const area = h('p', 'planta__area');
-      area.append(h('span', 'planta__num', String(t.areaPrivativa)), h('span', '', ' m² privativos'));
-      const plan = h('div', 'planta__draw', undefined, { 'aria-hidden': 'true' });
-      plan.append(h('span', '', 'Planta interativa em produção'));
-      const list = h('ul', 'planta__amb');
-      for (const a of t.ambientes ?? []) list.append(h('li', '', a));
-      card.append(head, area, plan, list, h('p', 'note', `${t.suites} suíte · ${t.destaque}`));
-      el.append(card);
-    }
-  });
+  fill('tipologias', (el) => TIPOLOGIAS.forEach((t) => el.append(plantaCard(t))));
 
   fill('lazer', (el) => {
     emp.lazer.forEach((l, i) => {
@@ -152,7 +141,7 @@ export function renderSections(prospectNome: string | null): void {
   });
 
   fill('tipologia-opts', (el) => {
-    for (const t of emp.tipologias) el.append(h('option', '', `${t.nome} · ${t.areaPrivativa} m²`, { value: t.id }));
+    for (const t of TIPOLOGIAS) el.append(h('option', '', `${t.nome} · ${t.area.privativa} m²`, { value: t.id }));
   });
 
   const qp = emp.quartaParede;
@@ -162,6 +151,77 @@ export function renderSections(prospectNome: string | null): void {
   fill('pitch-cta', (el) => (el.textContent = qp.cta));
   fill('aviso', (el) => (el.textContent = emp.aviso));
   fill('assinatura', (el) => (el.textContent = qp.assinatura));
+}
+
+/**
+ * Seção Plantas (M-6): a planta da tipologia em SVG gerada de `tipologias.json`. Passar o mouse, tocar ou focar um
+ * ambiente mostra nome e metragem (HTML real, abaixo da planta); clicar abre o tour naquele ambiente quando o
+ * conjunto do tour já tem o nó (evento `mirante:abrir-tour`, tratado em src/tour/open.ts).
+ */
+function plantaCard(t: (typeof TIPOLOGIAS)[number]): HTMLElement {
+  const card = h('article', 'planta');
+  const head = h('header', 'planta__head');
+  head.append(h('p', 'eyebrow', `${t.id.toUpperCase()} · finais ${t.finais.join(' e ')}`), h('h3', 'planta__t', t.nome));
+  const area = h('p', 'planta__area');
+  area.append(h('span', 'planta__num', String(t.area.privativa)), h('span', '', ' m² privativos'));
+  const conta = h('p', 'planta__conta', `${fmtM2(t.area.interna)} m² internos + sacada em L de ${fmtM2(t.area.sacada)} m²`);
+
+  const draw = h('div', 'planta__draw');
+  // SVG gerado pelo próprio código a partir do JSON do projeto (sem entrada do usuário).
+  const doc = new DOMParser().parseFromString(plantaSVG([t.planta], { interativo: true, id: `pl-${t.id}` }), 'image/svg+xml');
+  const svg = document.importNode(doc.documentElement, true) as unknown as SVGSVGElement;
+  svg.setAttribute('role', 'group');
+  svg.setAttribute('aria-label', `Planta do ${t.nome}. Escolha um ambiente para ver a metragem.`);
+  draw.append(svg);
+
+  const info = h('div', 'planta__info', undefined, { 'aria-live': 'polite' });
+  const infoTxt = h('p', 'planta__infotxt', 'Passe o mouse ou toque num ambiente.');
+  const go = h('button', 'btn btn--dark planta__go', 'Ver no tour', { type: 'button' });
+  go.hidden = true;
+  info.append(infoTxt, go);
+
+  const conj = tourData.conjuntos.find((c) => c.tipologia === t.id);
+  const nos = new Set(conj?.nos.map((n) => n.id) ?? []);
+  let atual: string | null = null;
+  const abrir = (no: string, opener: HTMLElement | SVGElement) =>
+    dispatchEvent(new CustomEvent('mirante:abrir-tour', { detail: { tour: conj!.id, no, opener } }));
+  const marcar = (id: string) => {
+    const amb = t.planta.ambientes.find((a) => a.id === id);
+    if (!amb) return;
+    atual = id;
+    svg.querySelectorAll('.pl__amb').forEach((g) => g.classList.toggle('is-on', g.getAttribute('data-amb') === id));
+    infoTxt.replaceChildren(h('strong', '', amb.nome), document.createTextNode(` · ${fmtM2(areaAmb(amb))} m²`));
+    go.hidden = !(amb.no && nos.has(amb.no));
+  };
+  go.addEventListener('click', () => {
+    const no = t.planta.ambientes.find((a) => a.id === atual)?.no;
+    if (no) abrir(no, go);
+  });
+  svg.querySelectorAll<SVGGElement>('.pl__amb').forEach((g) => {
+    const id = g.getAttribute('data-amb') ?? '';
+    const amb = t.planta.ambientes.find((a) => a.id === id)!;
+    const temTour = !!(amb.no && nos.has(amb.no));
+    g.setAttribute('tabindex', '0');
+    g.setAttribute('role', 'button');
+    g.setAttribute('aria-label', `${amb.nome}, ${fmtM2(areaAmb(amb))} metros quadrados${temTour ? '. Abrir no tour' : ''}`);
+    if (temTour) g.classList.add('has-tour');
+    g.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') marcar(id); });
+    g.addEventListener('focus', () => marcar(id));
+    // Mouse: clique abre o tour direto. Toque: o primeiro toque só mostra a metragem; o botão "Ver no tour" abre.
+    g.addEventListener('click', (e) => {
+      const mouse = (e as PointerEvent).pointerType === 'mouse';
+      marcar(id);
+      if (mouse && temTour) abrir(amb.no!, g);
+    });
+    g.addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && temTour) { e.preventDefault(); abrir(amb.no!, g); }
+    });
+  });
+
+  const list = h('ul', 'planta__amb');
+  for (const a of t.resumo) list.append(h('li', '', a));
+  card.append(head, area, conta, draw, info, list, h('p', 'note', `${t.suites} suíte · ${t.destaque}`));
+  return card;
 }
 
 /** Menu mobile + header compacto ao rolar. */
@@ -193,11 +253,11 @@ export function initLeadForm(): void {
       form.querySelector<HTMLInputElement>('[name="nome"]')?.focus();
       return;
     }
-    const tip = emp.tipologias.find((t) => t.id === data.get('tipologia'));
+    const tip = tipologia(String(data.get('tipologia') ?? ''));
     const lines = [emp.contato.mensagemPadrao, `Nome: ${nome}`];
     const tel = String(data.get('tel') ?? '').trim();
     if (tel) lines.push(`Telefone: ${tel}`);
-    if (tip) lines.push(`Interesse: ${tip.nome} (${tip.areaPrivativa} m²)`);
+    if (tip) lines.push(`Interesse: ${tip.nome} (${tip.area.privativa} m²)`);
     const msg = String(data.get('msg') ?? '').trim();
     if (msg) lines.push(msg);
     const num = (emp.contato.whatsapp as string | null) ?? '';
