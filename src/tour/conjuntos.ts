@@ -26,6 +26,8 @@ export interface NoTour {
   hotspots: Hotspot[];
   links: Link[];
 }
+/** Passo do modo guiado (M-14): legenda já preenchida, exceto {andar} (depende da faixa mostrada na hora). */
+export interface PassoGuia { no: string; legenda: string; giro: number; contraste: boolean }
 export interface Pavimento { id: string; nome: string; svg: string; frame: Frame }
 export interface Conjunto {
   id: string;
@@ -36,6 +38,7 @@ export interface Conjunto {
   inicio: string;
   nos: NoTour[];
   pavimentos: Pavimento[];
+  guiado: PassoGuia[];
 }
 
 const OLHO = tipologias.alturaOlho;
@@ -47,6 +50,7 @@ function textos(t: Tipologia | null): Record<string, string> {
     peDireito: fmtM2(tipologias.peDireito, 2),
     peDireitoTerreo: fmtM2(torre.massa.terreo - torre.fachada.transicao, 1),
     guardaCorpo: fmtM2(torre.fachada.guardaCorpo, 2),
+    pavRooftop: String(torre.massa.ultimoTipo + 1),
   };
 }
 const fill = (s: string, v: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_, k: string) => v[k] ?? `{${k}}`);
@@ -70,6 +74,10 @@ function confere(links: Map<string, Link[]>, onde: string): void {
     if (fora.length) console.warn(`[tour] ${onde}: de ${k} as setas não chegam a ${fora.join(', ')}`);
   }
 }
+
+type GuiaCfg = { no: string; legenda: string; giro?: number; contraste?: boolean };
+const guiado = (cfg: Cfg, v: Record<string, string>): PassoGuia[] =>
+  (((cfg as { guiado?: GuiaCfg[] }).guiado) ?? []).map((g) => ({ no: g.no, legenda: fill(g.legenda, v), giro: g.giro ?? 60, contraste: !!g.contraste }));
 
 const cache = new Map<string, Conjunto>();
 export const CONJUNTOS = tourData.conjuntos.map((c) => ({ id: c.id, grupo: c.grupo, nome: c.nome, tipologia: 'tipologia' in c ? c.tipologia : null }));
@@ -99,6 +107,7 @@ export function conjunto(id: string): Conjunto | null {
         links: links.get(n.id) ?? [],
       })),
       pavimentos: [{ id: 'apto', nome: t.nome, svg: plantaSVG([p], { rotulos: false, px: true, pad: 0.5 }), frame: plantaFrame([p], { pad: 0.5 }) }],
+      guiado: guiado(cfg, v),
     };
   } else {
     const v = textos(null);
@@ -129,7 +138,7 @@ export function conjunto(id: string): Conjunto | null {
         if (perto) yaw = perto.yaw + (((yaw - perto.yaw + 540) % 360) - 180 >= 0 ? SEP : -SEP);
         a.links.push({ nodeId: b.id, yaw });
       }
-    out = { id: cfg.id, grupo: 'condominio', nome: cfg.nome, tipologia: null, panos: cfg.panos, inicio: cfg.inicio, nos, pavimentos };
+    out = { id: cfg.id, grupo: 'condominio', nome: cfg.nome, tipologia: null, panos: cfg.panos, inicio: cfg.inicio, nos, pavimentos, guiado: guiado(cfg, v) };
   }
   cache.set(id, out);
   return out;

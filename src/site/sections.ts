@@ -1,7 +1,7 @@
 import emp from '../data/empreendimento.json';
 import tourData from '../data/tour.json';
 import { areaAmb, fmtM2, plantaSVG } from './plantaSvg';
-import { TIPOLOGIAS, tipologia } from './tipologias';
+import { TIPOLOGIAS } from './tipologias';
 
 /**
  * Shell do site (M-2): preenche as seções 4.1–4.10 a partir de `empreendimento.json` (fonte única).
@@ -228,52 +228,4 @@ export function initNav(): void {
   const onScroll = () => top.classList.toggle('is-scrolled', scrollY > 40);
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
-}
-
-/** Formulário → wa.me com a mensagem montada. Sem número definido (contato.whatsapp null), abre o WhatsApp para escolher o contato. */
-export function initLeadForm(): void {
-  const form = document.getElementById('lead') as HTMLFormElement | null;
-  if (!form) return;
-  const status = form.querySelector<HTMLElement>('[data-form-status]') as HTMLElement;
-  // "Quero este apartamento" no tour (regra de ouro 2): o formulário já sabe tipologia, unidade e ambientes vistos.
-  addEventListener('mirante:lead', (e) => {
-    const d = (e as CustomEvent<{ origem?: 'tour' | 'espelho'; tipologia: string | null; unidade: string | null; faixa: string | null; ambientes: string[] }>).detail;
-    const sel = form.querySelector<HTMLSelectElement>('[name="tipologia"]');
-    if (sel && d.tipologia) sel.value = d.tipologia;
-    const tip = d.tipologia ? tipologia(d.tipologia) : undefined;
-    const linhas = [
-      tip
-        ? d.unidade
-          ? `Quero o ${d.unidade} (${tip.nome.toLowerCase()}${d.faixa ? `, ${d.faixa.toLowerCase()}` : ''}).`
-          : `Quero o apartamento de ${tip.nome.toLowerCase()}${d.faixa ? `, ${d.faixa.toLowerCase()}` : ''}.`
-        : 'Quero conhecer as áreas comuns.',
-      d.ambientes.length ? `Vi no tour: ${d.ambientes.join(', ')}.` : '',
-    ].filter(Boolean);
-    const msg = form.querySelector<HTMLTextAreaElement>('[name="msg"]');
-    if (msg) msg.value = linhas.join('\n');
-    status.textContent = d.origem === 'espelho' ? 'Preenchemos a unidade que você escolheu. Falta só o seu nome.' : 'Preenchemos o que você viu no tour. Falta só o seu nome.';
-    document.getElementById('contato')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    form.querySelector<HTMLInputElement>('[name="nome"]')?.focus({ preventScroll: true });
-  });
-  form.addEventListener('submit', (ev) => {
-    ev.preventDefault();
-    const data = new FormData(form);
-    const nome = String(data.get('nome') ?? '').trim();
-    if (!nome) {
-      status.textContent = 'Diga seu nome para o consultor saber com quem fala.';
-      form.querySelector<HTMLInputElement>('[name="nome"]')?.focus();
-      return;
-    }
-    const tip = tipologia(String(data.get('tipologia') ?? ''));
-    const lines = [emp.contato.mensagemPadrao, `Nome: ${nome}`];
-    const tel = String(data.get('tel') ?? '').trim();
-    if (tel) lines.push(`Telefone: ${tel}`);
-    if (tip) lines.push(`Interesse: ${tip.nome} (${tip.area.privativa} m²)`);
-    const msg = String(data.get('msg') ?? '').trim();
-    if (msg) lines.push(msg);
-    const num = (emp.contato.whatsapp as string | null) ?? '';
-    const url = `https://wa.me/${num.replace(/\D/g, '')}?text=${encodeURIComponent(lines.join('\n'))}`;
-    status.textContent = 'Abrindo o WhatsApp…';
-    window.open(url, '_blank', 'noopener');
-  });
 }

@@ -12,6 +12,8 @@ import empreendimento from '../data/empreendimento.json';
 import { params } from '../core/params';
 import { CONJUNTOS, conjunto, type Conjunto, type NoTour } from './conjuntos';
 import { writeTourState, type Faixa, type Hora, type TourState } from './link';
+import { contexto, enviarWhatsApp, frase, linkDe, listaContexto, mensagem, registrarUnidade, registrarVisto } from '../site/lead';
+import { Giroscopio } from './giroscopio';
 
 interface Level { width: number; cols: number; rows: number }
 type Indice = Record<string, Record<string, { levels: Level[]; previa?: boolean }>>;
@@ -26,6 +28,14 @@ const ZOOM = 40;
 const FAIXAS = empreendimento.faixasDeVista as { id: Faixa; nome: string; andares: number[]; andarTour: number }[];
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const ord = (n: number) => `${n}º`;
+const svg = (d: string) => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ICON = {
+  play: svg('<path d="M8 5.5v13l10.5-6.5z"/>'),
+  stop: svg('<rect x="7" y="7" width="10" height="10" rx="1"/>'),
+  share: svg('<path d="M12 15V4M8 8l4-4 4 4"/><path d="M6 12v6.5A1.5 1.5 0 0 0 7.5 20h9a1.5 1.5 0 0 0 1.5-1.5V12"/>'),
+  giro: svg('<rect x="8" y="3.5" width="8" height="17" rx="2"/><path d="M3.5 9.5a9 9 0 0 0 0 5M20.5 9.5a9 9 0 0 1 0 5"/>'),
+};
+const espera = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 /** Faixa de vista de um andar (empreendimento.json). */
 const faixaDoAndar = (a: number) => FAIXAS.find((f) => a >= f.andares[0]! && a <= f.andares[1]!)?.id ?? null;
@@ -51,7 +61,6 @@ export class TourApp {
   private markers: MarkersPlugin | null = null;
   private indices = new Map<string, Indice>();
   private urls = new Map<string, string>();
-  private visited = new Map<string, string>();
   private nodeId: string;
   private pavimento = '';
   private faixa: Faixa;
@@ -63,6 +72,15 @@ export class TourApp {
   private offs: (() => void)[] = [];
   private lastFocus = document.activeElement as HTMLElement | null;
   private mobile = matchMedia('(max-width: 720px)').matches;
+  private coarse = matchMedia('(pointer: coarse)').matches;
+  /** Modo guiado: token da volta atual (0 = desligado); qualquer toque/tecla zera e devolve o controle. */
+  private guia = 0;
+  private guiaSeq = 0;
+  /** true só durante a panorâmica do próprio roteiro: parar o guiado no meio de uma troca de nó quebraria a transição do PSV. */
+  private panando = false;
+  private giro: Giroscopio | null = null;
+  private toastT = 0;
+  private primeiro = true;
 
   private constructor(
     private conj: Conjunto,
@@ -73,6 +91,7 @@ export class TourApp {
     // Unidade vinda do espelho (M-13): o andar dela define a faixa, se a tipologia bate.
     const u = state.unidade && conj.tipologia?.finais.includes(state.unidade.slice(-2)) ? state.unidade : null;
     this.unidade = u;
+    registrarUnidade(u);
     this.faixa = state.faixa ?? (u ? faixaDoAndar(Math.floor(Number(u) / 100)) : null) ?? 'media';
     this.hora = state.hora ?? 'dia';
     this.aptoId = conj.grupo === 'apartamento' ? conj.id : (CONJUNTOS.find((c) => c.grupo === 'apartamento')?.id ?? '3q');
@@ -88,6 +107,11 @@ export class TourApp {
           <span class="tour__meta" data-tour-meta></span>
         </div>
         <span class="tour__tag" data-tour-previa hidden title="Render de conferência em baixa resolução; o final entra com o lote de render">Prévia de render</span>
+        <div class="tour__tools" role="group" aria-label="Ferramentas do tour">
+          <button type="button" class="tour__tool tour__tool--txt" data-tour-guia aria-pressed="false">${ICON.play}<span>Tour guiado</span></button>
+          <button type="button" class="tour__tool" data-tour-giro aria-pressed="false" aria-label="Olhar movendo o celular" title="Olhar movendo o celular" hidden>${ICON.giro}</button>
+          <button type="button" class="tour__tool" data-tour-share aria-label="Compartilhar este ambiente" title="Compartilhar este ambiente">${ICON.share}</button>
+        </div>
         <div class="tour__seg tour__seg--grupo" role="group" aria-label="Apartamento ou condomínio">
           <button type="button" data-grupo="apartamento">Apartamento</button>
           <button type="button" data-grupo="condominio">Condomínio</button>
@@ -107,9 +131,32 @@ export class TourApp {
           <button type="button" data-hora="noite">Noite</button>
         </div>
       </div>
+      <div class="tour__legenda" data-tour-legenda hidden aria-live="polite">
+        <p class="tour__legno"></p>
+        <p class="tour__legtxt"></p>
+        <span class="tour__legbar" aria-hidden="true"><i></i></span>
+        <small>${this.coarse ? 'Toque na tela para assumir' : 'Arraste ou aperte uma tecla para assumir'}</small>
+      </div>
+      <p class="tour__toast" role="status" aria-live="polite" data-tour-toast hidden></p>
+      <section class="tour-lead" data-tour-sheet hidden aria-labelledby="tour-lead-t">
+        <header class="tour-lead__head">
+          <div><p class="tour-lead__eyebrow">Atendimento pelo WhatsApp</p><h2 class="tour-lead__t" id="tour-lead-t"></h2></div>
+          <button class="tour-lead__x" type="button" aria-label="Fechar o atendimento">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>
+          </button>
+        </header>
+        <p class="tour-lead__frase" data-tour-frase></p>
+        <div data-tour-ctx></div>
+        <form class="tour-lead__form" novalidate>
+          <label>Nome<input name="nome" autocomplete="name" required></label>
+          <label><span>Telefone <small>(opcional)</small></span><input name="tel" type="tel" autocomplete="tel" inputmode="tel"></label>
+          <button class="tour-lead__send" type="submit">Enviar pelo WhatsApp</button>
+          <p class="tour-lead__st" role="status" aria-live="polite" data-tour-st></p>
+        </form>
+      </section>
       <div class="tour__bottom">
         <nav class="tour__rooms" aria-label="Ambientes" data-tour-rooms></nav>
-        <button class="tour__lead" type="button" data-tour-lead></button>
+        <button class="tour__lead" type="button" data-tour-lead aria-expanded="false"></button>
       </div>`;
   }
 
@@ -280,9 +327,34 @@ export class TourApp {
         if (alvo !== this.conj.id) void this.setConjunto(alvo);
       }),
     );
-    this.root.querySelector('[data-tour-lead]')!.addEventListener('click', () => this.lead());
+    this.root.querySelector('[data-tour-lead]')!.addEventListener('click', () => this.lead(!this.root.classList.contains('is-lead')));
+    this.root.querySelector('.tour-lead__x')!.addEventListener('click', () => this.lead(false));
+    this.root.querySelector('.tour-lead__form')!.addEventListener('submit', (e) => this.enviarLead(e));
+    this.root.querySelector('[data-tour-share]')!.addEventListener('click', () => void this.compartilhar());
+    this.root.querySelector('[data-tour-guia]')!.addEventListener('click', () => (this.guia ? this.pararGuia() : void this.guiar()));
+    if (this.coarse && Giroscopio.suportado()) {
+      const b = this.root.querySelector<HTMLButtonElement>('[data-tour-giro]')!;
+      b.hidden = false;
+      b.addEventListener('click', () => void this.alternarGiro());
+    }
+
+    // Qualquer toque, arraste, rodinha ou tecla devolve o controle no modo guiado (o próprio botão alterna).
+    const assumir = (e: Event) => {
+      if (this.guia && !(e.target as Element | null)?.closest?.('[data-tour-guia]')) this.pararGuia();
+    };
+    this.root.addEventListener('pointerdown', assumir, true);
+    vEl.addEventListener('wheel', assumir, { passive: true });
+    // Giroscópio: o arraste manual vence; ao soltar, o celular continua dali.
+    vEl.addEventListener('pointerdown', () => this.giro?.segurar(true));
+    const solta = () => this.giro?.segurar(false);
+    addEventListener('pointerup', solta);
+    this.offs.push(() => removeEventListener('pointerup', solta));
+
     const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') this.close();
+      if (this.guia && e.key !== 'Tab') this.pararGuia();
+      if (e.key !== 'Escape') return;
+      if (this.root.classList.contains('is-lead')) this.lead(false);
+      else this.close();
     };
     addEventListener('keydown', key);
     this.offs.push(() => removeEventListener('keydown', key));
@@ -310,7 +382,8 @@ export class TourApp {
   }
 
   private onNode(id: string): void {
-    const first = this.visited.size === 0;
+    const first = this.primeiro;
+    this.primeiro = false;
     this.nodeId = id;
     const no = this.no(id);
     if (!no) return;
@@ -324,9 +397,10 @@ export class TourApp {
     }
     this.map?.setActiveHotspot(LINK_ID + id);
     const v = this.variante(no);
-    this.visited.set(`${this.conj.id}/${id}/${v}`, this.rotulo(no, v));
-    // Assenta o avanço da transição: volta à grande-angular base devagar.
-    if (!first && !this.trocandoVariante && this.viewer && !reduced()) void this.viewer.animate({ zoom: ZOOM, speed: 1400 });
+    const apto = this.conj.grupo === 'apartamento';
+    registrarVisto(this.conj.nome, this.rotulo(no, v), this.conj.tipologia?.id ?? null, apto && no.faixas ? this.faixa : null);
+    // Assenta o avanço da transição: volta à grande-angular base devagar (no modo guiado, quem anima é o roteiro).
+    if (!first && !this.trocandoVariante && !this.guia && this.viewer && !reduced()) void this.viewer.animate({ zoom: ZOOM, speed: 1400 });
     this.trocandoVariante = false;
     this.renderUi();
     this.queueUrl();
@@ -460,38 +534,252 @@ export class TourApp {
     this.root.querySelectorAll<HTMLButtonElement>('.tour__room').forEach((b) => b.setAttribute('aria-current', String(b.dataset.node === this.nodeId)));
   }
 
+  // ------------------------------------------------------------------------------------------ lead (M-14)
+
+  private sheet = () => this.root.querySelector('[data-tour-sheet]') as HTMLElement;
+
+  /** Contexto do lead neste ponto do tour: a tipologia que está na tela, a unidade de onde veio, a faixa escolhida. */
+  private leadCtx() {
+    const apto = this.conj.grupo === 'apartamento';
+    return contexto(apto ? { tipologia: this.conj.tipologia?.id ?? null, unidade: this.unidade, faixa: this.faixa } : {});
+  }
+
   /**
-   * Lead a partir do tour (regra de ouro 2): leva tipologia, unidade, faixa e os ambientes visitados para o formulário
-   * de contato do site. O formulário dentro do próprio tour entra na M-14.
+   * "Quero este apartamento" (regra de ouro 2): o formulário abre dentro do tour, sem tirar a pessoa da cena, e já
+   * mostra o que vai junto (unidade, tipologia, faixa, ambientes vistos). Nome + telefone e vai para o WhatsApp.
    */
-  private lead(): void {
-    const t = this.conj.tipologia ?? conjunto(this.aptoId)?.tipologia ?? null;
-    const detail = {
-      tipologia: t?.id ?? null,
-      unidade: this.unidade,
-      faixa: FAIXAS.find((f) => f.id === this.faixa)?.nome ?? null,
-      ambientes: [...this.visited.values()].filter((x, i, a) => a.indexOf(x) === i),
-    };
-    this.close();
-    dispatchEvent(new CustomEvent('mirante:lead', { detail }));
+  private lead(abrir: boolean): void {
+    const sh = this.sheet();
+    const btn = this.root.querySelector('[data-tour-lead]') as HTMLElement;
+    if (abrir) {
+      this.pararGuia();
+      const c = this.leadCtx();
+      const t = this.conj.tipologia;
+      (sh.querySelector('#tour-lead-t') as HTMLElement).textContent = this.unidade ? `Quero o ${this.unidade}` : t ? 'Quero este apartamento' : 'Falar com um consultor';
+      (sh.querySelector('[data-tour-frase]') as HTMLElement).textContent = 'O consultor recebe a mensagem já com o que você viu:';
+      (sh.querySelector('[data-tour-ctx]') as HTMLElement).replaceChildren(listaContexto(c, 'tour-lead__dl'));
+      (sh.querySelector('[data-tour-st]') as HTMLElement).textContent = '';
+    }
+    sh.hidden = !abrir;
+    btn.setAttribute('aria-expanded', String(abrir));
+    this.root.classList.toggle('is-lead', abrir);
+    if (abrir) (sh.querySelector('[name="nome"]') as HTMLInputElement).focus({ preventScroll: true });
+    else if (document.activeElement && sh.contains(document.activeElement)) btn.focus({ preventScroll: true });
+  }
+
+  private enviarLead(e: Event): void {
+    e.preventDefault();
+    const form = e.target as HTMLFormElement;
+    const st = this.sheet().querySelector('[data-tour-st]') as HTMLElement;
+    const nome = String(new FormData(form).get('nome') ?? '').trim();
+    if (!nome) {
+      st.textContent = 'Diga seu nome para o consultor saber com quem fala.';
+      (form.querySelector('[name="nome"]') as HTMLInputElement).focus();
+      return;
+    }
+    const c = this.leadCtx();
+    const tel = String(new FormData(form).get('tel') ?? '').trim();
+    enviarWhatsApp(mensagem(c, { nome, tel, link: linkDe(c, this.estado().toString()) }));
+    st.textContent = `Abrindo o WhatsApp… ${frase(c)}`;
+  }
+
+  // ------------------------------------------------------------------------------------------ compartilhar
+
+  /** Deep link do nó e da direção atual (regra de ouro 3), sem os parâmetros de dev. */
+  private async compartilhar(): Promise<void> {
+    this.writeUrl();
+    const q = new URLSearchParams(location.search);
+    for (const k of ['frame', 'tier', 'debug']) q.delete(k);
+    const url = `${location.origin}${location.pathname}?${q}`;
+    const no = this.no();
+    if (this.coarse && navigator.share) {
+      try {
+        await navigator.share({ title: `${empreendimento.nome} · ${no?.nome ?? 'Tour 360°'}`, url });
+        return;
+      } catch (err) {
+        if ((err as DOMException).name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      this.toast(`Link ${no ? `de ${no.nome.toLowerCase()}` : 'deste ambiente'} copiado, nesta mesma direção.`);
+    } catch {
+      this.toast(url);
+    }
+  }
+
+  private toast(txt: string, ms = 2800): void {
+    const el = this.root.querySelector('[data-tour-toast]') as HTMLElement;
+    el.textContent = txt;
+    el.hidden = false;
+    clearTimeout(this.toastT);
+    this.toastT = window.setTimeout(() => (el.hidden = true), ms);
+  }
+
+  // ------------------------------------------------------------------------------------------ giroscópio
+
+  private async alternarGiro(): Promise<void> {
+    const b = this.root.querySelector('[data-tour-giro]') as HTMLElement;
+    if (this.giro) {
+      this.giro.dispose();
+      this.giro = null;
+      b.setAttribute('aria-pressed', 'false');
+      return;
+    }
+    this.pararGuia();
+    const g = new Giroscopio(this.viewer!);
+    const ok = await g.ligar();
+    if (!ok) {
+      g.dispose();
+      this.toast('Este aparelho não liberou o giroscópio. Arraste para olhar.');
+      return;
+    }
+    this.giro = g;
+    b.setAttribute('aria-pressed', 'true');
+    this.toast('Mova o celular para olhar. Arrastar continua valendo.');
+  }
+
+  // ------------------------------------------------------------------------------------------ modo guiado
+
+  private faixaContraste(f: Faixa): Faixa {
+    return f === 'baixa' ? 'alta' : 'baixa';
+  }
+
+  /** Passos do roteiro que existem agora (nó com panorama; o de contraste só se a outra faixa já foi renderizada). */
+  private passos() {
+    const vs = this.indices.get(this.conj.panos) ?? {};
+    return this.conj.guiado.filter((p) => {
+      const n = this.no(p.no);
+      if (!n || !this.variante(n)) return false;
+      if (!p.contraste) return true;
+      return n.faixas && !!vs[n.id]?.[`dia_${this.faixaContraste(this.faixa)}`];
+    });
+  }
+
+  /**
+   * Tour guiado: a câmera percorre os ambientes sozinha, com uma legenda curta em cada um (PLAN §4.4). Em cada nó,
+   * panorâmica lenta em volta da direção inicial; na sacada, a mesma cena na faixa oposta ("cada andar, uma vista").
+   * Com reduced-motion: sem panorâmica nem zoom (regra de ouro 8), só crossfade e a legenda por alguns segundos.
+   * Qualquer toque, arraste ou tecla devolve o controle.
+   */
+  private async guiar(): Promise<void> {
+    const passos = this.passos();
+    if (!passos.length || !this.viewer || !this.tour) return;
+    this.lead(false);
+    if (this.giro) void this.alternarGiro();
+    const tk = (this.guia = ++this.guiaSeq);
+    const vivo = () => this.guia === tk && !!this.viewer;
+    const rm = reduced();
+    const faixaBase = this.faixa;
+    this.setGuiaUi(true);
+    const leg = this.root.querySelector('[data-tour-legenda]') as HTMLElement;
+    const bar = leg.querySelector('i') as HTMLElement;
+
+    for (let i = 0; i < passos.length; i++) {
+      const p = passos[i]!;
+      const n = this.no(p.no)!;
+      const ini = n.inicial;
+      const de = rm ? ini.yaw : ini.yaw - p.giro / 2;
+      const fx = p.contraste ? this.faixaContraste(faixaBase) : faixaBase;
+      if (n.id !== this.nodeId) {
+        await this.tour.setCurrentNode(n.id, { effect: 'fade', speed: rm ? 500 : 1100, rotation: false, showLoader: false, rotateTo: { yaw: deg(de), pitch: deg(ini.pitch) }, zoomTo: ZOOM });
+        if (!vivo()) return;
+        if (fx !== this.faixa) this.setVariante(fx, this.hora);
+      } else if (fx !== this.faixa) {
+        this.setVariante(fx, this.hora); // mesma cena, outra faixa: crossfade na mesma direção
+        await espera(rm ? 600 : 1300);
+      } else if (!rm) {
+        await this.panoramica({ yaw: deg(de), pitch: deg(ini.pitch), zoom: ZOOM, speed: 1200 });
+      }
+      if (!vivo()) return;
+
+      const andar = FAIXAS.find((f) => f.id === this.faixa)?.andarTour ?? '';
+      (leg.querySelector('.tour__legno') as HTMLElement).textContent = `${i + 1} / ${passos.length} · ${n.nome}`;
+      (leg.querySelector('.tour__legtxt') as HTMLElement).textContent = p.legenda.replace('{andar}', String(andar));
+      leg.hidden = false;
+      const dur = rm ? 6500 : Math.max(6500, p.giro * 110);
+      bar.style.transition = 'none';
+      bar.style.transform = `scaleX(${i / passos.length})`;
+      void bar.offsetWidth;
+      bar.style.transition = `transform ${dur}ms linear`;
+      bar.style.transform = `scaleX(${(i + 1) / passos.length})`;
+
+      if (rm) await espera(dur);
+      else {
+        await this.panoramica({ yaw: deg(ini.yaw + p.giro / 2), pitch: deg(ini.pitch), speed: dur });
+        await espera(500);
+      }
+      if (!vivo()) return;
+    }
+    // Fim: volta para a faixa de partida (na planta da unidade) e oferece o atendimento.
+    if (this.faixa !== faixaBase) this.setVariante(faixaBase, this.hora);
+    this.pararGuia();
+    this.toast(this.conj.tipologia ? 'Fim do tour guiado. Gostou? “Quero este apartamento” manda tudo o que você viu.' : 'Fim do tour guiado.', 4800);
+  }
+
+  private async panoramica(o: { yaw: number; pitch: number; zoom?: number; speed: number }): Promise<void> {
+    if (!this.viewer) return;
+    this.panando = true;
+    try {
+      await this.viewer.animate(o);
+    } finally {
+      this.panando = false;
+    }
+  }
+
+  private pararGuia(): void {
+    if (!this.guia) return;
+    this.guia = 0;
+    if (this.panando) void this.viewer?.stopAnimation();
+    this.setGuiaUi(false);
+  }
+
+  private setGuiaUi(on: boolean): void {
+    const b = this.root.querySelector('[data-tour-guia]') as HTMLElement;
+    b.setAttribute('aria-pressed', String(on));
+    b.innerHTML = on ? `${ICON.stop}<span>Parar</span>` : `${ICON.play}<span>Tour guiado</span>`;
+    b.setAttribute('aria-label', on ? 'Parar o tour guiado' : 'Tour guiado');
+    this.root.classList.toggle('is-guiado', on);
+    if (!on) (this.root.querySelector('[data-tour-legenda]') as HTMLElement).hidden = true;
+  }
+
+  // ------------------------------------------------------------------------------------------ URL
+
+  private estado(): URLSearchParams {
+    const q = new URLSearchParams();
+    if (!this.viewer) return q;
+    const p = this.viewer.getPosition();
+    const apto = this.conj.grupo === 'apartamento';
+    q.set('tour', this.conj.id);
+    q.set('no', this.nodeId);
+    if (apto) q.set('faixa', this.faixa);
+    if (this.hora === 'noite') q.set('hora', 'noite');
+    if (apto && this.unidade) q.set('unidade', this.unidade);
+    q.set('yaw', String(Math.round(toDeg(utils.parseAngle(p.yaw)))));
+    q.set('pitch', String(Math.round(toDeg(p.pitch))));
+    return q;
+  }
+
+  private writeUrl(): void {
+    if (!this.viewer) return;
+    const p = this.viewer.getPosition();
+    const apto = this.conj.grupo === 'apartamento';
+    writeTourState({
+      tour: this.conj.id,
+      no: this.nodeId,
+      faixa: apto ? this.faixa : null,
+      hora: this.hora === 'noite' ? 'noite' : null,
+      unidade: apto ? this.unidade : null,
+      yaw: toDeg(utils.parseAngle(p.yaw)),
+      pitch: toDeg(p.pitch),
+    });
   }
 
   private queueUrl(): void {
     if (this.raf) return;
     this.raf = requestAnimationFrame(() => {
       this.raf = 0;
-      if (!this.viewer) return;
-      const p = this.viewer.getPosition();
-      const apto = this.conj.grupo === 'apartamento';
-      writeTourState({
-        tour: this.conj.id,
-        no: this.nodeId,
-        faixa: apto ? this.faixa : null,
-        hora: this.hora === 'noite' ? 'noite' : null,
-        unidade: apto ? this.unidade : null,
-        yaw: toDeg(utils.parseAngle(p.yaw)),
-        pitch: toDeg(p.pitch),
-      });
+      this.writeUrl();
     });
   }
 
@@ -499,7 +787,14 @@ export class TourApp {
   close(): void {
     if (!this.viewer) return;
     cancelAnimationFrame(this.raf);
+    clearTimeout(this.toastT);
+    this.guia = 0;
+    this.giro?.dispose();
+    this.giro = null;
     this.offs.forEach((f) => f());
+    // Fechar no meio de um crossfade: o destroy() do PSV não cancela a animação da transição, e o próximo quadro dela
+    // lia uma malha já descartada (erro no console). Cancela antes.
+    (this.viewer.state as unknown as { transitionAnimation?: { cancel?: () => void } | null }).transitionAnimation?.cancel?.();
     this.viewer.destroy();
     this.viewer = null;
     this.tour = null;

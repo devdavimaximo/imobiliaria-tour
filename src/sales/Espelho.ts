@@ -219,7 +219,7 @@ export function initEspelho(scroll: Scroll): void {
     for (const b of [bTour, bVista]) b.addEventListener('pointerenter', () => tour && prefetchTour(tour, ['living', 'sacada'], u.faixa.id), { once: true });
     bTour.disabled = bVista.disabled = !tour;
     bLead.addEventListener('click', () =>
-      dispatchEvent(new CustomEvent('mirante:lead', { detail: { origem: 'espelho', tipologia: t.id, unidade: u.id, faixa: u.faixa.nome, ambientes: [] } })),
+      dispatchEvent(new CustomEvent('mirante:lead', { detail: { origem: 'espelho', unidade: u.id } })),
     );
     acts.append(bTour, bVista, bLead);
     const nota = h('p', 'note unid__nota', `No tour, a ${u.faixa.nome.toLowerCase()} é mostrada do ${ord(u.faixa.andarTour)} andar. Valores com o consultor.`);

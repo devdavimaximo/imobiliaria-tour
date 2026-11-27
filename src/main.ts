@@ -1,7 +1,8 @@
 import { params } from './core/params';
 import { Scroll } from './core/Scroll';
 import { applyProspect, loadProspect } from './personalization/prospect';
-import { initLeadForm, initNav, renderSections } from './site/sections';
+import { initNav, renderSections } from './site/sections';
+import { initLeadForm } from './site/lead';
 import { initReveal } from './site/reveal';
 import { initTour } from './tour/open';
 import { initEspelho } from './sales/Espelho';

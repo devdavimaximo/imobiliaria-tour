@@ -1,5 +1,5 @@
 {
-  "_comentario": "Conjuntos do tour 360° (M-12). Posição, nome e variantes de cada nó NÃO ficam aqui: vêm da planta (tipologias.json para os apartamentos, comuns.json para o condomínio). Links: gerados das portas e aberturas da planta (src/tour/grafo.ts). Aqui ficam só a direção inicial (graus; 0 = norte, horário) e os hotspots de informação (máx. 3 por nó). Hotspot: alvo = [x, z, altura] em metros, nos eixos da planta; yaw/pitch saem da posição do nó e da altura do olho. Textos aceitam {sacada} (m² da sacada da tipologia), {peDireito}, {peDireitoTerreo}, {guardaCorpo}. panos = pasta em public/panos/ (variantes em variantes.json, gerado pelo npm run tiles).",
+  "_comentario": "Conjuntos do tour 360° (M-12). Posição, nome e variantes de cada nó NÃO ficam aqui: vêm da planta (tipologias.json para os apartamentos, comuns.json para o condomínio). Links: gerados das portas e aberturas da planta (src/tour/grafo.ts). Aqui ficam só a direção inicial (graus; 0 = norte, horário) e os hotspots de informação (máx. 3 por nó). Hotspot: alvo = [x, z, altura] em metros, nos eixos da planta; yaw/pitch saem da posição do nó e da altura do olho. Textos aceitam {sacada} (m² da sacada da tipologia), {peDireito}, {peDireitoTerreo}, {guardaCorpo}, {pavRooftop}. guiado = roteiro do modo guiado (M-14): passos na ordem, legenda curta (aceita também {andar} = andar renderizado da faixa mostrada), giro = graus de panorâmica em volta da direção inicial (padrão 60), contraste = mesma cena na faixa de vista oposta. panos = pasta em public/panos/ (variantes em variantes.json, gerado pelo npm run tiles).",
   "conjuntos": [
     {
       "id": "3q",
@@ -8,6 +8,15 @@
       "nome": "3 dormitórios",
       "panos": "panos/3q",
       "inicio": "living",
+      "guiado": [
+        { "no": "living", "legenda": "Living e jantar na quina, com vidro do piso ao forro nas duas fachadas." },
+        { "no": "cozinha", "legenda": "Cozinha aberta: ilha com tampo de mármore, integrada ao living e ao jantar." },
+        { "no": "sacada", "legenda": "Sacada gourmet em L, {sacada} m². Esta é a vista do {andar}º andar." },
+        { "no": "sacada", "contraste": true, "legenda": "A mesma sacada, do {andar}º andar. Cada andar, uma vista." },
+        { "no": "suite", "legenda": "Suíte master, com closet de passagem até o banho." },
+        { "no": "quarto2", "legenda": "Os quartos ficam atrás dos brises: sol filtrado e privacidade." },
+        { "no": "banho", "legenda": "Porcelanato 120 × 60 do piso ao forro e bancada de mármore." }
+      ],
       "nos": {
         "living": {
           "inicial": { "yaw": 0, "pitch": -4 },
@@ -66,6 +75,14 @@
       "nome": "2 dormitórios",
       "panos": "panos/2q",
       "inicio": "living",
+      "guiado": [
+        { "no": "living", "legenda": "Living na quina, aberto para a sacada do piso ao forro." },
+        { "no": "cozinha", "legenda": "Cozinha integrada: bancada linear com cooktop e armário aéreo." },
+        { "no": "sacada", "legenda": "Sacada em L de {sacada} m², com churrasqueira. Vista do {andar}º andar." },
+        { "no": "sacada", "contraste": true, "legenda": "A mesma sacada, do {andar}º andar. Cada andar, uma vista." },
+        { "no": "suite", "legenda": "Suíte com armário embutido em lâmina de carvalho." },
+        { "no": "banho", "legenda": "Porcelanato 120 × 60 cinza-claro, junta de 3 mm." }
+      ],
       "nos": {
         "living": {
           "inicial": { "yaw": -20, "pitch": -4 },
@@ -115,6 +132,12 @@
       "nome": "Áreas comuns",
       "panos": "panos/comum",
       "inicio": "hall",
+      "guiado": [
+        { "no": "hall", "legenda": "Hall de entrada com pé-direito de {peDireitoTerreo} m e recepção em travertino." },
+        { "no": "academia", "legenda": "Academia voltada para o jardim, com luz natural o dia todo." },
+        { "no": "salao", "legenda": "Salão de festas com mesa para 24 e terraço coberto." },
+        { "no": "rooftop", "giro": 90, "legenda": "No {pavRooftop}º pavimento, a piscina aquecida e a cidade inteira ao fundo." }
+      ],
       "nos": {
         "hall": {
           "inicial": { "yaw": -110, "pitch": 0 },
