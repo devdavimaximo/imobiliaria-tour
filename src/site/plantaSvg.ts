@@ -72,7 +72,8 @@ const WALL = 0.13, FACE = 0.2;
 interface Opts { escala?: number; pad?: number; rotulos?: boolean; nos?: boolean; interativo?: boolean; pavimento?: boolean; id?: string; px?: boolean }
 export type Xf = (x: number, z: number) => [number, number];
 
-function rot(p: Planta, k: 1 | -1): Planta {
+/** A outra unidade da mesma tipologia: a planta girada 180° em torno do centro da laje (`k = -1`). */
+export function rot(p: Planta, k: 1 | -1): Planta {
   if (k === 1) return p;
   const R = (r: Rect): Rect => [-r[2], -r[3], -r[0], -r[1]];
   const fl = { n: 's', s: 'n', l: 'o', o: 'l' } as const;
@@ -298,6 +299,8 @@ export function plantaSVG(tipos: Planta[], o: Opts = {}): string {
     const [a, b] = [T(NUCLEO[0], NUCLEO[3]), T(NUCLEO[2], NUCLEO[1])];
     svg += `<rect x="${n2(a[0])}" y="${n2(a[1])}" width="${n2(b[0] - a[0])}" height="${n2(b[1] - a[1])}" fill="none" stroke="${COR.parede}" stroke-width="${n2(FACE * s)}"/>`;
     const [c0] = [T(0, 0)];
+    // Sem rótulos (espelho de vendas): quem escreve número e status das unidades é o HTML por cima.
+    if (o.rotulos !== false) {
     svg += `<text x="${n2(c0[0])}" y="${n2(c0[1] - 2.0 * s)}" text-anchor="middle" font-size="${n2(0.42 * s)}" fill="${COR.mudo}" font-family="Segoe UI, system-ui, sans-serif">Elevadores</text>`;
     svg += `<text x="${n2(c0[0])}" y="${n2(c0[1] + 0.15 * s)}" text-anchor="middle" font-size="${n2(0.42 * s)}" fill="${COR.mudo}" font-family="Segoe UI, system-ui, sans-serif">Hall</text>`;
     svg += `<text x="${n2(c0[0])}" y="${n2(c0[1] + 2.4 * s)}" text-anchor="middle" font-size="${n2(0.42 * s)}" fill="${COR.mudo}" font-family="Segoe UI, system-ui, sans-serif">Escada · serviço</text>`;
@@ -305,6 +308,7 @@ export function plantaSVG(tipos: Planta[], o: Opts = {}): string {
       const q = torre.unidades.find((u) => u.final === p.final)!;
       const [tx, ty] = T(q.sx * 9.6, q.sz * 10.4);
       svg += `<text x="${n2(tx)}" y="${n2(ty)}" text-anchor="middle" font-size="${n2(0.62 * s)}" fill="${COR.acento}" font-family="Segoe UI, system-ui, sans-serif" font-weight="600" letter-spacing="2">FINAL ${q.final}</text>`;
+    }
     }
   }
   if (o.rotulos !== false) {

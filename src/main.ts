@@ -4,6 +4,7 @@ import { applyProspect, loadProspect } from './personalization/prospect';
 import { initLeadForm, initNav, renderSections } from './site/sections';
 import { initReveal } from './site/reveal';
 import { initTour } from './tour/open';
+import { initEspelho } from './sales/Espelho';
 
 /**
  * Boot: site HTML primeiro (prospect → seções → scroll), 3D depois.
@@ -20,6 +21,7 @@ async function boot(): Promise<void> {
   const scroll = new Scroll(document.getElementById('hero-track') as HTMLElement);
   initReveal();
   initTour(scroll);
+  initEspelho(scroll);
   document.fonts?.ready.then(() => scroll.refresh());
 
   const start3d = () => {

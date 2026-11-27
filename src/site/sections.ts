@@ -56,27 +56,6 @@ export function renderSections(prospectNome: string | null): void {
     });
   });
 
-  fill('andares', (el) => {
-    el.append(h('div', 'floor floor--roof', 'Rooftop'));
-    for (let a = emp.pavimentos.primeiroTipo + emp.pavimentos.tipo - 1; a >= emp.pavimentos.primeiroTipo; a--) {
-      const f = h('div', 'floor');
-      f.append(h('span', 'floor__n', pad(a)));
-      const units = h('span', 'floor__units');
-      for (let u = 1; u <= emp.unidadesPorAndar; u++) units.append(h('i'));
-      f.append(units);
-      el.append(f);
-    }
-    el.append(h('div', 'floor floor--base', 'Térreo'));
-  });
-
-  fill('faixas', (el) => {
-    for (const f of emp.faixasDeVista) {
-      const li = h('li', 'band');
-      li.append(h('strong', '', f.nome), h('span', '', `Andares ${f.andares[0]} a ${f.andares[1]}`));
-      el.append(li);
-    }
-  });
-
   fill('tipologias', (el) => TIPOLOGIAS.forEach((t) => el.append(plantaCard(t))));
 
   fill('lazer', (el) => {
@@ -258,7 +237,7 @@ export function initLeadForm(): void {
   const status = form.querySelector<HTMLElement>('[data-form-status]') as HTMLElement;
   // "Quero este apartamento" no tour (regra de ouro 2): o formulário já sabe tipologia, unidade e ambientes vistos.
   addEventListener('mirante:lead', (e) => {
-    const d = (e as CustomEvent<{ tipologia: string | null; unidade: string | null; faixa: string | null; ambientes: string[] }>).detail;
+    const d = (e as CustomEvent<{ origem?: 'tour' | 'espelho'; tipologia: string | null; unidade: string | null; faixa: string | null; ambientes: string[] }>).detail;
     const sel = form.querySelector<HTMLSelectElement>('[name="tipologia"]');
     if (sel && d.tipologia) sel.value = d.tipologia;
     const tip = d.tipologia ? tipologia(d.tipologia) : undefined;
@@ -272,7 +251,7 @@ export function initLeadForm(): void {
     ].filter(Boolean);
     const msg = form.querySelector<HTMLTextAreaElement>('[name="msg"]');
     if (msg) msg.value = linhas.join('\n');
-    status.textContent = 'Preenchemos o que você viu no tour. Falta só o seu nome.';
+    status.textContent = d.origem === 'espelho' ? 'Preenchemos a unidade que você escolheu. Falta só o seu nome.' : 'Preenchemos o que você viu no tour. Falta só o seu nome.';
     document.getElementById('contato')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     form.querySelector<HTMLInputElement>('[name="nome"]')?.focus({ preventScroll: true });
   });

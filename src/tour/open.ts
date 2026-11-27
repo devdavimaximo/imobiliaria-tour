@@ -18,6 +18,34 @@ export function conjuntoDoNo(no: string): string | null {
   return tourData.conjuntos.find((c) => no in c.nos)?.id ?? null;
 }
 
+/**
+ * Pré-carga do tour (espelho de vendas: escolher a unidade já aquece o caminho até o panorama, para o clique em
+ * "Fazer o tour" abrir em < 1 s): o chunk do PSV, o índice de variantes e o preview borrado dos nós pedidos na faixa.
+ */
+const aquecidos = new Set<string>();
+export function prefetchTour(tour: string, nos: string[], faixa: string): void {
+  const c = tourData.conjuntos.find((x) => x.id === tour);
+  if (!c) return;
+  if (!aquecidos.has('chunk')) {
+    aquecidos.add('chunk');
+    delete (window as { __THREE__?: string }).__THREE__;
+    void import('./TourApp').catch(() => aquecidos.delete('chunk'));
+  }
+  const base = `${import.meta.env.BASE_URL}${c.panos}`;
+  void fetch(`${base}/variantes.json`)
+    .then((r) => (r.ok ? (r.json() as Promise<Record<string, Record<string, unknown>>>) : ({} as Record<string, Record<string, unknown>>)))
+    .then((vs) => {
+      for (const no of nos) {
+        const v = [`dia_${faixa}`, 'dia_media', 'dia_unica'].find((k) => vs[no]?.[k]);
+        const url = v && `${base}/${no}/${v}/preview.jpg`;
+        if (!url || aquecidos.has(url)) continue;
+        aquecidos.add(url);
+        new Image().src = url;
+      }
+    })
+    .catch(() => undefined);
+}
+
 export function initTour(scroll: Scroll): void {
   const open = async (state: TourState, opener?: HTMLElement) => {
     if (opening || current || !disponiveis.has(state.tour)) return;

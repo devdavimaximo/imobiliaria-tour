@@ -1,0 +1,24 @@
+{
+  "_comentario": "Espelho de vendas (fonte única do STATUS de cada unidade). Chave = andar; a lista segue os finais 01, 02, 03, 04. Unidade = andar + final (1204 = 12º andar, final 04). Tipologia, área, vista, orientação e faixa NÃO ficam aqui: saem de tipologias.json (finais e planta), torre.json (quina, vista, sol) e empreendimento.json (faixas). Status: disponivel | reservado | vendido. Dados fictícios.",
+  "atualizado": "2026-11-27",
+  "status": {
+    "19": ["vendido", "vendido", "vendido", "vendido"],
+    "18": ["disponivel", "vendido", "vendido", "vendido"],
+    "17": ["vendido", "vendido", "vendido", "disponivel"],
+    "16": ["vendido", "vendido", "reservado", "disponivel"],
+    "15": ["vendido", "vendido", "vendido", "disponivel"],
+    "14": ["reservado", "reservado", "vendido", "vendido"],
+    "13": ["vendido", "disponivel", "vendido", "vendido"],
+    "12": ["vendido", "reservado", "disponivel", "disponivel"],
+    "11": ["disponivel", "reservado", "vendido", "disponivel"],
+    "10": ["disponivel", "vendido", "disponivel", "vendido"],
+    "9": ["disponivel", "disponivel", "disponivel", "vendido"],
+    "8": ["vendido", "disponivel", "disponivel", "disponivel"],
+    "7": ["disponivel", "disponivel", "reservado", "vendido"],
+    "6": ["disponivel", "vendido", "disponivel", "disponivel"],
+    "5": ["reservado", "disponivel", "vendido", "disponivel"],
+    "4": ["disponivel", "disponivel", "disponivel", "disponivel"],
+    "3": ["disponivel", "disponivel", "disponivel", "disponivel"],
+    "2": ["disponivel", "disponivel", "disponivel", "reservado"]
+  }
+}

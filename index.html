@@ -73,7 +73,7 @@
         <ol class="wrap feats" data-render="diferenciais"></ol>
       </section>
 
-      <!-- 4.3 Espelho de vendas (3D na M-13) -->
+      <!-- 4.3 Espelho de vendas: torre 3D (src/sales/SalesView.ts, mesmo canvas do hero) + planta e painel em HTML (src/sales/Espelho.ts) -->
       <section class="sec" id="espelho" data-section="espelho">
         <div class="wrap grid">
           <header class="sec__head">
@@ -82,20 +82,31 @@
           </header>
           <p class="sec__lede">Passe pela torre, fixe um andar e veja as quatro unidades dele na planta do pavimento, com o status de cada uma. De lá você entra no decorado daquela unidade.</p>
         </div>
+        <div class="wrap espelho__barra">
+          <div class="filtros" data-render="filtros"></div>
+          <p class="espelho__conta" data-espelho-conta aria-live="polite"></p>
+        </div>
         <div class="wrap espelho">
-          <div class="espelho__stage" aria-hidden="true">
-            <div class="espelho__tower" data-render="andares"></div>
+          <div class="espelho__palco" data-espelho-palco role="group" aria-label="Torre: escolha um andar">
+            <nav class="elev" aria-label="Andares" data-render="elevador"></nav>
+            <p class="espelho__hint"><i class="espelho__lit" aria-hidden="true"></i>Janelas acesas: unidades disponíveis<span class="espelho__drag"> · arraste para girar</span></p>
+            <div class="espelho__tip" data-espelho-tip hidden aria-hidden="true"></div>
           </div>
-          <aside class="espelho__panel">
-            <p class="eyebrow">Faixas de vista</p>
-            <ul class="bands" data-render="faixas"></ul>
-            <ul class="legend">
-              <li><i class="dot dot--ok"></i>Disponível</li>
-              <li><i class="dot dot--res"></i>Reservado</li>
-              <li><i class="dot dot--sold"></i>Vendido</li>
-            </ul>
-            <p class="note">O espelho de vendas 3D interativo entra nesta seção.</p>
-          </aside>
+          <div class="espelho__lado">
+            <div class="pav">
+              <header class="pav__head">
+                <h3 class="pav__t" data-espelho-andar>Escolha um andar</h3>
+                <p class="pav__sub" data-espelho-andar-sub></p>
+              </header>
+              <div class="pav__planta" data-render="pavimento"></div>
+              <ul class="legend">
+                <li><i class="dot dot--ok"></i>Disponível</li>
+                <li><i class="dot dot--res"></i>Reservado</li>
+                <li><i class="dot dot--sold"></i>Vendido</li>
+              </ul>
+            </div>
+            <article class="unid" data-espelho-unidade hidden aria-live="polite"></article>
+          </div>
         </div>
       </section>
 

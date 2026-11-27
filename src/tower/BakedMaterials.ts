@@ -6,6 +6,7 @@ import bake from '../data/bake.json';
 import { GROUND, bakeLayout, sceneHash, type BakeLayout, type BakeView, type TowerMat } from './geometry';
 import { ALBEDO, GAIN, LIGHT, SUN_DIR } from './light';
 import { guardaMaterial } from './TowerBuilder';
+import { comLaje, comVidro } from './overlay';
 
 type N = Node<'vec3'> | Node;
 
@@ -104,8 +105,9 @@ export async function loadBaked(low: boolean): Promise<BakedSet> {
   };
   const tower: Record<TowerMat, Material> = {
     concreto: mat(diffuse(ALBEDO.concreto), 'concreto'),
-    laje: mat(diffuse(ALBEDO.laje), 'laje'),
-    vidro: mat(glossy(ALBEDO.vidro, 0.04, 0.45), 'vidro'),
+    // Vidro e laje levam o destaque do espelho de vendas (overlay.ts; desligado no hero).
+    laje: mat(comLaje(diffuse(ALBEDO.laje)), 'laje'),
+    vidro: mat(comVidro(glossy(ALBEDO.vidro, 0.04, 0.45) as Node), 'vidro'),
     caixilho: mat(diffuse(ALBEDO.caixilho), 'caixilho'),
     madeira: mat(diffuse(ALBEDO.madeira), 'madeira'),
     guarda: guardaMaterial(),

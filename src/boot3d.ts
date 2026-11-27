@@ -5,6 +5,7 @@ import { Loop } from './core/Loop';
 import type { Scroll } from './core/Scroll';
 import { COVER_FRAMES } from './config/frames';
 import { HeroScene } from './tower/HeroScene';
+import { SalesView } from './sales/SalesView';
 
 /** Chunk do 3D (carregado depois do site): tier (?tier=) → renderer → torre do hero (luz assada) → loop. O pôster some quando a torre desenha. */
 export async function boot3d(scroll: Scroll, slug: string | null): Promise<void> {
@@ -18,9 +19,34 @@ export async function boot3d(scroll: Scroll, slug: string | null): Promise<void>
   scroll.onChange((p) => hero.setProgress(params.frame ? 0 : p));
   hero.update(0, 1);
 
+  // Espelho de vendas: mesma cena, mesmo canvas, desenhada só no palco da seção (src/sales/SalesView.ts).
+  const secEspelho = document.getElementById('espelho');
+  const palco = document.querySelector<HTMLElement>('[data-espelho-palco]');
+  const sales = secEspelho && palco ? new SalesView(scene, palco, hero.groundMaterial) : null;
+  if (sales) html.classList.add('espelho-3d');
+  const heroTrack = document.getElementById('hero-track') as HTMLElement;
+  let modo: 'hero' | 'espelho' | null = null;
+  const setModo = (m: 'hero' | 'espelho') => {
+    if (m === modo) return;
+    modo = m;
+    hero.modo(m);
+    sales?.ativo(m === 'espelho');
+  };
+
   const loop = new Loop(renderer.three);
   loop.add((dt, elapsed) => {
     scroll.raf(performance.now());
+    // Só desenha o que está na tela: hero, espelho ou nada (as outras seções cobrem o canvas).
+    if (sales && secEspelho) {
+      const r = secEspelho.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < innerHeight) {
+        setModo('espelho');
+        sales.render(renderer.three, dt);
+        return;
+      }
+    }
+    if (heroTrack.getBoundingClientRect().bottom <= 0 && modo === 'hero') return;
+    setModo('hero');
     hero.update(params.frame ? 0 : elapsed, dt);
     renderer.three.render(scene, camera);
   });

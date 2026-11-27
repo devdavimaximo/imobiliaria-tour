@@ -1,4 +1,5 @@
-import { BoxGeometry, Group, InstancedMesh, Matrix4, MeshStandardMaterial, Quaternion, Vector3 } from 'three/webgpu';
+import { BoxGeometry, Group, InstancedMesh, Matrix4, MeshStandardMaterial, MeshStandardNodeMaterial, Quaternion, Vector3 } from 'three/webgpu';
+import { DOURADO, lajeK, vidroGlow } from './overlay';
 import type { Material } from 'three/webgpu';
 import { towerBoxes, type Box, type TowerMat } from './geometry';
 import { ALBEDO } from './light';
@@ -14,8 +15,8 @@ export type { TowerMat } from './geometry';
 export function realtimeMaterials(): Record<TowerMat, Material> {
   return {
     concreto: new MeshStandardMaterial({ color: ALBEDO.concreto, roughness: 0.82 }),
-    laje: new MeshStandardMaterial({ color: ALBEDO.laje, roughness: 0.8 }),
-    vidro: new MeshStandardMaterial({ color: ALBEDO.vidro, roughness: 0.18, metalness: 0.35 }),
+    laje: Object.assign(new MeshStandardNodeMaterial({ color: ALBEDO.laje, roughness: 0.8 }), { emissiveNode: DOURADO.mul(lajeK()).mul(0.6) }),
+    vidro: Object.assign(new MeshStandardNodeMaterial({ color: ALBEDO.vidro, roughness: 0.18, metalness: 0.35 }), { emissiveNode: vidroGlow() }),
     caixilho: new MeshStandardMaterial({ color: ALBEDO.caixilho, roughness: 0.45, metalness: 0.6 }),
     madeira: new MeshStandardMaterial({ color: ALBEDO.madeira, roughness: 0.7 }),
     guarda: guardaMaterial(),

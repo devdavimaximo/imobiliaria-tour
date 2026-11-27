@@ -2,7 +2,7 @@ import {
   BoxGeometry, Color, DirectionalLight, Fog, HemisphereLight, InstancedMesh, MathUtils, Matrix4, Mesh, MeshStandardMaterial, PerspectiveCamera,
   PlaneGeometry, Quaternion, Scene, Vector3,
 } from 'three/webgpu';
-import type { Material } from 'three/webgpu';
+import type { Material, Object3D } from 'three/webgpu';
 import { color, mix, screenUV, smoothstep } from 'three/tsl';
 import { HERO_CAM, ROOF, TOP, entornoBoxes, type EntornoMat } from './geometry';
 import { ALBEDO, LIGHT, SUN_DIR } from './light';
@@ -21,6 +21,11 @@ export class HeroScene {
   readonly baked: boolean;
   private readonly tower: TowerBuilder;
   private readonly disposables: { dispose(): void }[] = [];
+  /** Chão e quadras: somem no espelho de vendas (a torre vira maquete). */
+  private readonly cenario: Object3D[] = [];
+  private readonly fundo: Scene['backgroundNode'];
+  /** Material do chão (assado, com as sombras da torre): o espelho usa no tampo da maquete. */
+  groundMaterial: Material | null = null;
   private readonly reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   private readonly target = new Vector3();
   private portrait = false;
@@ -46,6 +51,7 @@ export class HeroScene {
     // Céu (TSL): laranja quente no horizonte → azul acinzentado no alto (as mesmas cores do céu do bake).
     s.backgroundNode = mix(color(LIGHT.skyZenith), color(LIGHT.skyHorizon), smoothstep(0.22, 0.95, screenUV.y));
     s.fog = new Fog(new Color('#c9a68c'), 140, 900);
+    this.fundo = s.backgroundNode;
     s.add(new HemisphereLight('#b4c4d8', '#7a6652', set ? 1.3 : 1.7));
     const sun = new DirectionalLight(LIGHT.sunColor, set ? 2.6 : 5.2);
     sun.position.set(SUN_DIR[0] * 120, SUN_DIR[1] * 120, SUN_DIR[2] * 120);
@@ -72,6 +78,8 @@ export class HeroScene {
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = shadows;
     this.scene.add(ground);
+    this.cenario.push(ground);
+    this.groundMaterial = gm;
 
     const geo = new BoxGeometry(1, 1, 1);
     const m4 = new Matrix4(), q = new Quaternion(), p = new Vector3(), sc = new Vector3();
@@ -83,9 +91,23 @@ export class HeroScene {
       list.forEach((b, i) => mesh.setMatrixAt(i, m4.compose(p.set((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, (b.z0 + b.z1) / 2), q, sc.set(b.x1 - b.x0, b.y1 - b.y0, b.z1 - b.z0))));
       mesh.castShadow = mesh.receiveShadow = shadows;
       this.scene.add(mesh);
+      this.cenario.push(mesh);
       this.disposables.push(mat);
     }
     this.disposables.push(groundGeo, gm, geo);
+  }
+
+  /**
+   * Hero (céu, névoa, entorno) ou espelho de vendas (só a torre, sobre fundo liso). A névoa não sai da cena (tirar
+   * recompilaria todos os materiais): no espelho ela só vai para longe.
+   */
+  modo(m: 'hero' | 'espelho'): void {
+    const hero = m === 'hero';
+    for (const o of this.cenario) o.visible = hero;
+    this.scene.backgroundNode = hero ? this.fundo : null;
+    const fog = this.scene.fog as Fog;
+    fog.near = hero ? 140 : 1e5;
+    fog.far = hero ? 900 : 2e5;
   }
 
   /** Progresso do scroll do hero (0 = rua, 1 = rooftop). */
