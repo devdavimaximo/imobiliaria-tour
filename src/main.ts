@@ -22,10 +22,13 @@ async function boot(): Promise<void> {
   initTour(scroll);
   document.fonts?.ready.then(() => scroll.refresh());
 
-  const start3d = () =>
-    import('./boot3d')
+  const start3d = () => {
+    // Tour aberto pelo deep link antes do 3D: o three do PSV já deixou a marca global (ver src/tour/open.ts).
+    delete (window as { __THREE__?: string }).__THREE__;
+    return import('./boot3d')
       .then((m) => m.boot3d(scroll, prospect.slug))
       .catch((e: unknown) => console.error('[mirante] 3D falhou', e));
+  };
 
   if (params.frame) await start3d();
   else {

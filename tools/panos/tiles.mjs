@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * npm run tiles -- --set=teste [--only=living,suite] [--force]
+ * npm run tiles -- --set=teste [--only=living,suite] [--force] [--previas]
  *
  * Equirect (panos-src/<set>/<no>.jpg|png, 2:1) → public/panos/<set>/<no>/:
  *  - preview.jpg  1024×512 borrado, < 60 KB (regra de ouro 5: aparece primeiro)
@@ -12,7 +12,7 @@
  * Não refaz um nó cujo tiles.json é mais novo que a fonte (regra 4: panorama é build), a não ser com --force.
  */
 import sharp from 'sharp';
-import { mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join, parse, resolve } from 'node:path';
 
@@ -34,20 +34,29 @@ const outRoot = join(ROOT, 'public', 'panos', set);
 // render do Blender) → public/panos/<set>/<no>[/<hora>_<faixa>]/. Prévias de baixa resolução (*_preview), testes
 // marcados (dia_alta_d3hdri…) e arquivos .tmp ficam de fora. Áreas comuns (conjunto "comum", M-11): faixa "unica".
 const VARIANTE = /^(dia|noite)_(baixa|media|alta|unica)\.(png|jpe?g)$/i;
+const PREVIA = /^((dia|noite)_(baixa|media|alta|unica))_preview\.png$/i;
+// --previas: variante que só tem a prévia do Blender (1536 px) vira um conjunto PROVISÓRIO de 1 nível (2048), marcado
+// `previa: true` no tiles.json, para o tour funcionar de ponta a ponta antes do lote noturno. Quando o final sai, ele é
+// mais novo que esse tiles.json e o próximo `npm run tiles` (o próprio lote roda) refaz por cima.
+const previas = process.argv.includes('--previas');
 const jobs = [];
-for (const d of await readdir(srcDir, { withFileTypes: true })) {
+for (const d of existsSync(srcDir) ? await readdir(srcDir, { withFileTypes: true }) : []) {
   if (d.isFile() && /\.(jpe?g|png)$/i.test(d.name) && !d.name.includes('.tmp.')) {
     if (!/_(preview)/.test(d.name) && !/^(planta|contato)_/.test(d.name)) jobs.push({ no: parse(d.name).name, src: join(srcDir, d.name), out: join(outRoot, parse(d.name).name) });
   } else if (d.isDirectory()) {
-    for (const f of await readdir(join(srcDir, d.name))) {
+    const fs = await readdir(join(srcDir, d.name));
+    for (const f of fs) {
       if (VARIANTE.test(f)) jobs.push({ no: d.name, src: join(srcDir, d.name, f), out: join(outRoot, d.name, parse(f).name), variante: parse(f).name });
+      const p = PREVIA.exec(f);
+      if (previas && p && !fs.some((g) => VARIANTE.test(g) && parse(g).name === p[1]))
+        jobs.push({ no: d.name, src: join(srcDir, d.name, f), out: join(outRoot, d.name, p[1]), variante: p[1], previa: true });
     }
   }
 }
 const files = jobs.filter((j) => !only || only.includes(j.no));
-if (!files.length) throw new Error(`[tiles] nada em panos-src/${set}/`);
+if (!files.length && !existsSync(outRoot)) throw new Error(`[tiles] nada em panos-src/${set}/`);
 
-for (const { no: noId, src, out, variante } of files) {
+for (const { no: noId, src, out, variante, previa } of files) {
   const no = variante ? `${noId}/${variante}` : noId;
   const f = no;
   const manifest = join(out, 'tiles.json');
@@ -61,7 +70,7 @@ for (const { no: noId, src, out, variante } of files) {
   await rm(out, { recursive: true, force: true });
   await mkdir(out, { recursive: true });
 
-  const levels = LEVELS.filter((w) => w <= meta.width);
+  const levels = previa ? [LEVELS[0]] : LEVELS.filter((w) => w <= meta.width);
   for (const [i, w] of levels.entries()) {
     const h = w / 2;
     const cols = w / TILE;
@@ -96,7 +105,22 @@ for (const { no: noId, src, out, variante } of files) {
     .jpeg({ quality: 78, mozjpeg: true })
     .toFile(join(out, 'thumb.jpg'));
 
-  const info = { tile: TILE, width: levels.at(-1), levels: levels.map((w) => ({ width: w, cols: w / TILE, rows: w / 2 / TILE })) };
+  const info = { tile: TILE, width: levels.at(-1), levels: levels.map((w) => ({ width: w, cols: w / TILE, rows: w / 2 / TILE })), ...(previa ? { previa: true } : {}) };
   await writeFile(manifest, JSON.stringify(info) + '\n');
-  console.info(`[tiles] ${set}/${no}: ${levels.length} níveis, preview ${(preview.length / 1024).toFixed(0)} KB · ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+  console.info(`[tiles] ${set}/${no}: ${levels.length} níveis${previa ? ' (PRÉVIA provisória)' : ''}, preview ${(preview.length / 1024).toFixed(0)} KB · ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 }
+
+// Índice do conjunto: quais variantes existem em cada nó (e quais ainda são prévia). O tour lê só este arquivo para
+// montar o seletor de faixa e o dia/noite: nada de variante digitada no componente.
+const indice = {};
+for (const d of await readdir(outRoot, { withFileTypes: true })) {
+  if (!d.isDirectory()) continue;
+  for (const v of await readdir(join(outRoot, d.name), { withFileTypes: true })) {
+    const tj = join(outRoot, d.name, v.name, 'tiles.json');
+    if (!v.isDirectory() || !/^(dia|noite)_/.test(v.name) || !existsSync(tj)) continue;
+    const info = JSON.parse(await readFile(tj, 'utf8'));
+    (indice[d.name] ??= {})[v.name] = { levels: info.levels, ...(info.previa ? { previa: true } : {}) };
+  }
+}
+await writeFile(join(outRoot, 'variantes.json'), JSON.stringify(indice) + '\n');
+console.info(`[tiles] ${set}/variantes.json: ${Object.keys(indice).length} nós`);

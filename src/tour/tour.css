@@ -1,31 +1,68 @@
-/* Tour 360° (chunk do PSV). Marca sempre visível em cima, ambientes embaixo ao alcance do polegar (PLAN §5). */
+/* Tour 360° (chunk do PSV). Marca sempre visível em cima, ambientes e lead embaixo ao alcance do polegar (PLAN §5). */
 html.tour-open, html.tour-open body { overflow: hidden; }
 .tour { position: fixed; inset: 0; z-index: 50; background: #0f1114; color: var(--ink); animation: tour-in 0.45s ease both; }
 @keyframes tour-in { from { opacity: 0; } }
+.tour [hidden] { display: none !important; }
 .tour__viewer { position: absolute; inset: 0; }
 .tour .psv-container { background: #0f1114; }
 .tour .psv-loader-container { color: var(--accent); }
 
-.tour__top { position: absolute; z-index: 110; inset: 0 0 auto; display: flex; align-items: center; gap: 16px; padding: 16px var(--gut); pointer-events: none; background: linear-gradient(rgb(10 11 13 / 0.55), transparent); }
+/* Vidro escuro comum a todos os controles */
+.tour__seg, .tour__andar, .tour__rooms, .tour__close, .tour__tag { background: rgb(15 17 20 / 0.55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+
+.tour__top { position: absolute; z-index: 110; inset: 0 0 auto; display: flex; align-items: center; gap: 12px; padding: 16px var(--gut); pointer-events: none; background: linear-gradient(rgb(10 11 13 / 0.55), transparent); }
 .tour__top > * { pointer-events: auto; }
-.tour__ctx { display: grid; line-height: 1.25; margin-right: auto; text-shadow: 0 1px 8px rgb(0 0 0 / 0.4); }
+.tour__ctx { display: grid; line-height: 1.25; margin-right: auto; min-width: 0; text-shadow: 0 1px 8px rgb(0 0 0 / 0.4); }
 .tour__brand { font-family: var(--serif); font-size: 21px; }
 .tour__meta { font-size: 13px; color: var(--muted); letter-spacing: 0.02em; }
 .tour__meta b { color: var(--ink); font-weight: 600; }
-.tour__tag { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: rgb(15 17 20 / 0.5); backdrop-filter: blur(8px); }
-.tour__close { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); background: rgb(15 17 20 / 0.55); color: var(--ink); cursor: pointer; backdrop-filter: blur(8px); }
+.tour__tag { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); }
+.tour__close { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); color: var(--ink); cursor: pointer; }
 .tour__close:hover { border-color: var(--accent); }
 
-.tour__rooms { position: absolute; z-index: 110; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; gap: 8px; padding: 8px; max-width: calc(100% - 2 * var(--gut)); overflow-x: auto; border-radius: 14px; background: rgb(15 17 20 / 0.55); backdrop-filter: blur(10px); scrollbar-width: none; }
+/* Segmentados (Apartamento/Condomínio, Dia/Noite) */
+.tour__seg { display: inline-flex; padding: 3px; border-radius: 999px; border: 1px solid var(--line); }
+.tour__seg button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: 600 13px/1 var(--sans); letter-spacing: 0.02em; cursor: pointer; transition: background-color 0.25s, color 0.25s; }
+.tour__seg button:hover:not(:disabled) { color: var(--ink); }
+.tour__seg button[aria-pressed='true'] { background: rgb(242 239 233 / 0.92); color: #17130c; }
+.tour__seg button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Vista do andar: botoeira de elevador, no meio da borda direita */
+.tour__vista { position: absolute; z-index: 110; right: var(--gut); top: 50%; transform: translateY(-50%); display: grid; justify-items: end; gap: 10px; }
+.tour__andar { display: grid; gap: 2px; padding: 10px 6px 6px; border-radius: 16px; border: 1px solid var(--line); text-align: center; }
+.tour__lbl { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); padding: 0 6px 6px; max-width: 76px; line-height: 1.3; }
+.tour__andar button { position: relative; display: grid; gap: 2px; justify-items: center; width: 72px; padding: 9px 0 8px; border: 0; border-radius: 11px; background: none; color: var(--muted); cursor: pointer; transition: background-color 0.25s, color 0.25s; }
+.tour__andar b { font: 400 24px/1 var(--serif); color: var(--ink); }
+.tour__andar small { font: 600 10px/1 var(--sans); letter-spacing: 0.1em; text-transform: uppercase; }
+.tour__andar button:hover:not(:disabled) { background: rgb(242 239 233 / 0.08); }
+.tour__andar button[aria-pressed='true'] { background: rgb(242 239 233 / 0.92); color: #3b3224; }
+.tour__andar button[aria-pressed='true'] b { color: #17130c; }
+.tour__andar button:disabled { opacity: 0.35; cursor: not-allowed; }
+/* andar da unidade escolhida no espelho */
+.tour__andar button.is-unidade::after { content: ''; position: absolute; top: 9px; right: 9px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+
+/* Embaixo: ambientes ao centro, lead à direita */
+.tour__bottom { position: absolute; z-index: 110; left: 0; right: 0; bottom: 18px; display: flex; justify-content: center; align-items: flex-end; padding: 0 var(--gut); pointer-events: none; }
+.tour__bottom > * { pointer-events: auto; }
+.tour__rooms { display: flex; gap: 8px; padding: 8px; max-width: min(980px, calc(100% - 2 * 240px - 32px)); overflow-x: auto; border-radius: 14px; scrollbar-width: none; }
 .tour__room { position: relative; flex: none; width: 128px; padding: 0; border: 1px solid transparent; border-radius: 9px; overflow: hidden; background: #1c1f24; color: var(--ink); cursor: pointer; font: 600 12px/1 var(--sans); }
-.tour__room img { width: 100%; height: 72px; object-fit: cover; opacity: 0.72; transition: opacity 0.25s; }
+.tour__room img { display: block; width: 100%; height: 72px; object-fit: cover; opacity: 0.72; transition: opacity 0.25s; }
 .tour__room span { position: absolute; left: 8px; bottom: 7px; text-shadow: 0 1px 6px rgb(0 0 0 / 0.7); }
 .tour__room:hover img, .tour__room[aria-current='true'] img { opacity: 1; }
 .tour__room[aria-current='true'] { border-color: var(--accent); }
+.tour__lead { position: absolute; right: var(--gut); bottom: 0; min-height: 52px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--accent); color: #17130c; font: 600 15px/1 var(--sans); cursor: pointer; box-shadow: 0 10px 30px rgb(0 0 0 / 0.35); }
+.tour__lead:hover { filter: brightness(1.08); }
 
 /* Planta com cone (map-plugin) */
 .tour .psv-map { margin: 0 0 18px var(--gut); }
 .tour .psv-map__container { border-radius: 10px !important; box-shadow: 0 10px 40px rgb(0 0 0 / 0.35); }
+
+/* Setas no chão (virtual-tour 3D): mais discretas que o padrão */
+.tour .psv-virtual-tour-link { opacity: 0.85; transition: opacity 0.3s; }
+.tour .psv-virtual-tour-link:hover { opacity: 1; }
+.tour.is-dragging .psv-virtual-tour-arrows { opacity: 0.55; }
+/* O anel de setas fica no terço de baixo da tela: sobe para não ficar sob a barra de ambientes */
+.tour .psv-virtual-tour-arrows { transform: translateY(-56px); }
 
 /* Hotspots: poucos, discretos, somem ao arrastar */
 .tour-spot { cursor: pointer; transition: opacity 0.6s ease 0.25s; }
@@ -38,15 +75,33 @@ html.tour-open, html.tour-open body { overflow: hidden; }
 .psv-tooltip.tour-card p { margin: 0; color: var(--muted); }
 .psv-tooltip.tour-card .psv-tooltip-arrow { border-top-color: rgb(15 17 20 / 0.88) !important; }
 
+@media (max-width: 1100px) {
+  .tour__rooms { max-width: calc(100% - 2 * var(--gut) - 250px); margin-right: auto; margin-left: 236px; }
+}
+/* Celular: tudo numa faixa embaixo (seletores → ambientes → lead), planta no canto de cima */
 @media (max-width: 720px) {
   .tour__tag { display: none; }
-  .tour__top { padding: 12px 14px; }
+  .tour__top { padding: 12px 14px; gap: 8px; }
+  .tour__brand { font-size: 18px; }
+  .tour__meta { font-size: 12px; }
+  .tour__top .tour__seg--grupo { position: absolute; top: 72px; left: 14px; }
+  .tour__seg--grupo button { min-height: 34px; padding: 0 12px; font-size: 12px; }
   .tour .psv-map { margin: 76px 14px 0 0; }
-  .tour__rooms { bottom: 12px; max-width: calc(100% - 24px); }
-  .tour__room { width: 104px; }
-  .tour__room img { height: 60px; }
+  .tour__vista { top: auto; transform: none; right: 12px; left: 12px; bottom: 156px; display: flex; justify-content: space-between; align-items: center; }
+  .tour__andar { display: flex; align-items: center; padding: 3px; border-radius: 999px; }
+  .tour__lbl { display: none; }
+  .tour__andar button { display: flex; gap: 6px; align-items: baseline; width: auto; min-height: 40px; padding: 0 12px; border-radius: 999px; }
+  .tour__andar b { font-size: 18px; }
+  .tour__andar button.is-unidade::after { top: 6px; right: 4px; }
+  .tour__seg--hora button { min-height: 40px; padding: 0 12px; }
+  .tour__bottom { bottom: 12px; padding: 0 12px; flex-direction: column; align-items: stretch; gap: 8px; }
+  .tour__rooms { max-width: none; margin: 0; }
+  .tour__room { width: 96px; }
+  .tour__room img { height: 56px; }
+  .tour__lead { position: static; min-height: 48px; }
+  .tour .psv-virtual-tour-arrows { transform: translateY(-190px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .tour { animation: none; }
 }
-html.tour-loading [data-tour] { cursor: progress; }
+html.tour-loading [data-tour], html.tour-loading .go360 { cursor: progress; }

@@ -51,8 +51,7 @@ export function renderSections(prospectNome: string | null): void {
     emp.diferenciais.forEach((d, i) => {
       const li = h('li', 'feat');
       li.append(h('span', 'feat__n', pad(i + 1)), h('h3', 'feat__t', d.titulo), h('p', 'feat__p', d.texto));
-      const frame = h('div', `feat__img tone-${i % 4}`, undefined, { 'aria-hidden': 'true' });
-      li.prepend(frame);
+      li.prepend(frame360(`feat__img tone-${i % 4}`, d.tour, d.titulo));
       el.append(li);
     });
   });
@@ -83,7 +82,7 @@ export function renderSections(prospectNome: string | null): void {
   fill('lazer', (el) => {
     emp.lazer.forEach((l, i) => {
       const li = h('li', `lz${i === 0 ? ' lz--big' : ''}`);
-      li.append(h('div', `lz__img tone-${(i + 1) % 4}`, undefined, { 'aria-hidden': 'true' }));
+      li.append(frame360(`lz__img tone-${(i + 1) % 4}`, l.tour, l.titulo));
       const c = h('div', 'lz__copy');
       c.append(h('p', 'eyebrow', l.onde), h('h3', 'lz__t', l.titulo), h('p', '', l.texto));
       li.append(c);
@@ -154,6 +153,19 @@ export function renderSections(prospectNome: string | null): void {
 }
 
 /**
+ * Imagem de diferencial/lazer que abre o tour direto no nó (PLAN §4.2 e §4.6). Sem conjunto com esse nó, fica só a
+ * imagem (decorativa).
+ */
+function frame360(cls: string, no: string | undefined, titulo: string): HTMLElement {
+  const tour = no ? tourData.conjuntos.find((c) => no in c.nos)?.id : undefined;
+  if (!tour) return h('div', cls, undefined, { 'aria-hidden': 'true' });
+  const b = h('button', `${cls} go360`, undefined, { type: 'button', 'aria-label': `${titulo}: abrir no tour 360°` });
+  b.append(h('span', 'go360__b', '360°'));
+  b.addEventListener('click', () => dispatchEvent(new CustomEvent('mirante:abrir-tour', { detail: { tour, no, opener: b } })));
+  return b;
+}
+
+/**
  * Seção Plantas (M-6): a planta da tipologia em SVG gerada de `tipologias.json`. Passar o mouse, tocar ou focar um
  * ambiente mostra nome e metragem (HTML real, abaixo da planta); clicar abre o tour naquele ambiente quando o
  * conjunto do tour já tem o nó (evento `mirante:abrir-tour`, tratado em src/tour/open.ts).
@@ -181,7 +193,7 @@ function plantaCard(t: (typeof TIPOLOGIAS)[number]): HTMLElement {
   info.append(infoTxt, go);
 
   const conj = tourData.conjuntos.find((c) => c.tipologia === t.id);
-  const nos = new Set(conj?.nos.map((n) => n.id) ?? []);
+  const nos = new Set(Object.keys(conj?.nos ?? {}));
   let atual: string | null = null;
   const abrir = (no: string, opener: HTMLElement | SVGElement) =>
     dispatchEvent(new CustomEvent('mirante:abrir-tour', { detail: { tour: conj!.id, no, opener } }));
@@ -244,6 +256,26 @@ export function initLeadForm(): void {
   const form = document.getElementById('lead') as HTMLFormElement | null;
   if (!form) return;
   const status = form.querySelector<HTMLElement>('[data-form-status]') as HTMLElement;
+  // "Quero este apartamento" no tour (regra de ouro 2): o formulário já sabe tipologia, unidade e ambientes vistos.
+  addEventListener('mirante:lead', (e) => {
+    const d = (e as CustomEvent<{ tipologia: string | null; unidade: string | null; faixa: string | null; ambientes: string[] }>).detail;
+    const sel = form.querySelector<HTMLSelectElement>('[name="tipologia"]');
+    if (sel && d.tipologia) sel.value = d.tipologia;
+    const tip = d.tipologia ? tipologia(d.tipologia) : undefined;
+    const linhas = [
+      tip
+        ? d.unidade
+          ? `Quero o ${d.unidade} (${tip.nome.toLowerCase()}${d.faixa ? `, ${d.faixa.toLowerCase()}` : ''}).`
+          : `Quero o apartamento de ${tip.nome.toLowerCase()}${d.faixa ? `, ${d.faixa.toLowerCase()}` : ''}.`
+        : 'Quero conhecer as áreas comuns.',
+      d.ambientes.length ? `Vi no tour: ${d.ambientes.join(', ')}.` : '',
+    ].filter(Boolean);
+    const msg = form.querySelector<HTMLTextAreaElement>('[name="msg"]');
+    if (msg) msg.value = linhas.join('\n');
+    status.textContent = 'Preenchemos o que você viu no tour. Falta só o seu nome.';
+    document.getElementById('contato')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    form.querySelector<HTMLInputElement>('[name="nome"]')?.focus({ preventScroll: true });
+  });
   form.addEventListener('submit', (ev) => {
     ev.preventDefault();
     const data = new FormData(form);

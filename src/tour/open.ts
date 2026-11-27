@@ -13,12 +13,20 @@ let opening = false;
 
 const disponiveis = new Set(tourData.conjuntos.map((c) => c.id));
 
+/** Conjunto que tem o nó (diferenciais e lazer pedem só o nó: "rooftop", "sacada"…); apartamentos primeiro. */
+export function conjuntoDoNo(no: string): string | null {
+  return tourData.conjuntos.find((c) => no in c.nos)?.id ?? null;
+}
+
 export function initTour(scroll: Scroll): void {
   const open = async (state: TourState, opener?: HTMLElement) => {
     if (opening || current || !disponiveis.has(state.tour)) return;
     opening = true;
     document.documentElement.classList.add('tour-loading');
     try {
+      // O tour roda com o three que o PSV pede (decisão da M-3); sem isto, o segundo three avisa "Multiple instances"
+      // ao ver a marca global deixada pelo da torre. A marca só serve a esse aviso.
+      delete (window as { __THREE__?: string }).__THREE__;
       const { TourApp } = await import('./TourApp');
       scroll.setPaused(true);
       dispatchEvent(new CustomEvent('mirante:tour', { detail: { open: true } }));
@@ -30,6 +38,8 @@ export function initTour(scroll: Scroll): void {
       });
     } catch (e) {
       console.error('[mirante] tour falhou', e);
+      document.querySelector('.tour')?.remove();
+      document.documentElement.classList.remove('tour-open');
       scroll.setPaused(false);
       dispatchEvent(new CustomEvent('mirante:tour', { detail: { open: false } }));
     } finally {
@@ -45,13 +55,12 @@ export function initTour(scroll: Scroll): void {
     b.removeAttribute('aria-describedby');
     b.addEventListener('click', () => void open({ tour: id, no: b.dataset.no ?? null, yaw: null, pitch: null }, b));
   });
-  const soon = document.getElementById('tour-soon');
-  if (soon) soon.textContent = 'Prévia com panoramas de teste. O decorado renderizado entra em produção.';
+  document.getElementById('tour-soon')?.remove();
 
-  // Plantas (src/site/sections.ts) e outras seções pedem o tour num nó específico.
+  // Plantas, diferenciais e lazer (src/site/sections.ts) pedem o tour num nó específico.
   addEventListener('mirante:abrir-tour', (e) => {
-    const d = (e as CustomEvent<{ tour: string; no: string | null; opener?: HTMLElement }>).detail;
-    void open({ tour: d.tour, no: d.no, yaw: null, pitch: null }, d.opener);
+    const d = (e as CustomEvent<{ tour: string; no: string | null; opener?: HTMLElement } & Partial<TourState>>).detail;
+    void open({ tour: d.tour, no: d.no, yaw: null, pitch: null, faixa: d.faixa ?? null, hora: d.hora ?? null, unidade: d.unidade ?? null }, d.opener);
   });
 
   const initial = readTourState();

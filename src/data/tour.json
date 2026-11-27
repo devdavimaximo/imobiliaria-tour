@@ -1,49 +1,151 @@
 {
-  "_comentario": "Nós do tour 360°. pos = [x, y] em metros na planta (origem no canto superior esquerdo, y para baixo). yawPlanta = yaw do panorama (graus) que aponta para o 'norte' da planta (para cima). Links: só os ids; o yaw de cada seta é calculado das posições (CLAUDE.md, armadilhas). M-3: conjunto 'teste' com panoramas CC0 do Poly Haven, substituído na M-12.",
+  "_comentario": "Conjuntos do tour 360° (M-12). Posição, nome e variantes de cada nó NÃO ficam aqui: vêm da planta (tipologias.json para os apartamentos, comuns.json para o condomínio). Links: gerados das portas e aberturas da planta (src/tour/grafo.ts). Aqui ficam só a direção inicial (graus; 0 = norte, horário) e os hotspots de informação (máx. 3 por nó). Hotspot: alvo = [x, z, altura] em metros, nos eixos da planta; yaw/pitch saem da posição do nó e da altura do olho. Textos aceitam {sacada} (m² da sacada da tipologia), {peDireito}, {peDireitoTerreo}, {guardaCorpo}. panos = pasta em public/panos/ (variantes em variantes.json, gerado pelo npm run tiles).",
   "conjuntos": [
     {
       "id": "3q",
+      "grupo": "apartamento",
       "tipologia": "3q",
       "nome": "3 dormitórios",
-      "panos": "panos/teste",
-      "teste": true,
-      "planta": { "imagem": "panos/teste/planta.svg", "larguraM": 12, "alturaM": 8.5, "pxPorM": 50 },
+      "panos": "panos/3q",
       "inicio": "living",
-      "nos": [
-        {
-          "id": "living",
-          "nome": "Living",
-          "pos": [4.2, 4.6],
-          "yawPlanta": 0,
+      "nos": {
+        "living": {
           "inicial": { "yaw": 0, "pitch": -4 },
-          "links": ["suite", "banho"],
           "hotspots": [
-            { "id": "credito", "yaw": 35, "pitch": -12, "titulo": "Panorama de teste", "texto": "Lythwood Room, Poly Haven (CC0). Entra no lugar do living renderizado na M-12." }
+            { "id": "sacada", "alvo": [10.2, 9.8, 0.9], "titulo": "Sacada gourmet em L", "texto": "{sacada} m² de sacada, abertos para o living por portas de correr do piso ao forro." },
+            { "id": "esquadria", "alvo": [12.9, 6.4, 1.5], "titulo": "Esquadria piso-teto", "texto": "Pele de vidro do piso ao forro nas duas fachadas da quina: a sala inteira olha para fora." },
+            { "id": "ilha", "alvo": [9.4, 2.3, 0.95], "titulo": "Cozinha aberta", "texto": "Ilha com tampo de mármore e banquetas, integrada ao living e ao jantar." }
           ]
         },
-        {
-          "id": "suite",
-          "nome": "Suíte",
-          "pos": [9.6, 2.1],
-          "yawPlanta": 0,
-          "inicial": { "yaw": 0, "pitch": -4 },
-          "links": ["living", "banho"],
+        "cozinha": {
+          "inicial": { "yaw": 15, "pitch": -6 },
           "hotspots": [
-            { "id": "credito", "yaw": -40, "pitch": -14, "titulo": "Panorama de teste", "texto": "Hotel Room, Poly Haven (CC0). Entra no lugar da suíte renderizada na M-12." }
+            { "id": "bancada", "alvo": [8.6, 0.35, 0.92], "titulo": "Bancada de mármore", "texto": "Tampo contínuo com cuba de embutir e cooktop." },
+            { "id": "marcenaria", "alvo": [11.95, 3.25, 1.3], "titulo": "Marcenaria em carvalho", "texto": "Armários lisos em lâmina de carvalho, sem puxador aparente." }
           ]
         },
-        {
-          "id": "banho",
-          "nome": "Banho",
-          "pos": [9.8, 6.4],
-          "yawPlanta": 0,
-          "inicial": { "yaw": 0, "pitch": -4 },
-          "links": ["suite", "living"],
+        "sacada": {
+          "inicial": { "yaw": 0, "pitch": -8 },
           "hotspots": [
-            { "id": "credito", "yaw": 20, "pitch": -16, "titulo": "Panorama de teste", "texto": "Modern Bathroom, Poly Haven (CC0). Entra no lugar do banho renderizado na M-12." }
+            { "id": "churrasqueira", "alvo": [6.9, 8.7, 1.0], "titulo": "Churrasqueira e bancada", "texto": "Sacada gourmet em L de {sacada} m², com churrasqueira, bancada com cuba e mesa para seis." },
+            { "id": "guarda", "alvo": [11.2, 11.3, 0.95], "titulo": "Guarda-corpo de vidro", "texto": "{guardaCorpo} m de vidro, sem montante na frente da vista." }
+          ]
+        },
+        "suite": {
+          "inicial": { "yaw": -95, "pitch": -6 },
+          "hotspots": [
+            { "id": "pe", "alvo": [-3.4, 4.3, 2.7], "titulo": "Pé-direito {peDireito} m", "texto": "Do piso ao forro em todos os ambientes do apartamento." },
+            { "id": "closet", "alvo": [-0.6, 4.1, 1.2], "titulo": "Closet de passagem", "texto": "A suíte master chega ao banho pelo closet." }
+          ]
+        },
+        "quarto2": {
+          "inicial": { "yaw": 0, "pitch": -8 },
+          "hotspots": [
+            { "id": "brise", "alvo": [2.4, 7.9, 1.7], "titulo": "Brises na fachada", "texto": "Lâminas verticais diante do vidro filtram o sol e dão privacidade aos quartos." }
+          ]
+        },
+        "quarto3": {
+          "inicial": { "yaw": 0, "pitch": -8 },
+          "hotspots": [
+            { "id": "armario", "alvo": [4.38, 6.8, 1.3], "titulo": "Armário embutido", "texto": "Marcenaria em lâmina de carvalho, do mesmo padrão da cozinha." }
+          ]
+        },
+        "banho": {
+          "inicial": { "yaw": -90, "pitch": -8 },
+          "hotspots": [
+            { "id": "porcelanato", "alvo": [0.6, 7.3, 0], "titulo": "Porcelanato 120 × 60", "texto": "Placas grandes cinza-claro no piso e nas paredes, junta de 3 mm." },
+            { "id": "bancada", "alvo": [-0.3, 6.0, 0.9], "titulo": "Bancada de mármore", "texto": "Cuba de apoio e metais preto fosco." }
           ]
         }
-      ]
+      }
+    },
+    {
+      "id": "2q",
+      "grupo": "apartamento",
+      "tipologia": "2q",
+      "nome": "2 dormitórios",
+      "panos": "panos/2q",
+      "inicio": "living",
+      "nos": {
+        "living": {
+          "inicial": { "yaw": -20, "pitch": -4 },
+          "hotspots": [
+            { "id": "sacada", "alvo": [-10.8, 9.8, 0.9], "titulo": "Sacada em L", "texto": "{sacada} m² de sacada com churrasqueira, abertos para o living do piso ao forro." },
+            { "id": "cozinha", "alvo": [-7.9, 6.0, 0.95], "titulo": "Cozinha integrada", "texto": "Bancada linear com cooktop e armário aéreo, dentro do living." },
+            { "id": "esquadria", "alvo": [-12.9, 5.9, 1.5], "titulo": "Esquadria piso-teto", "texto": "Vidro do piso ao forro nas duas fachadas da quina." }
+          ]
+        },
+        "cozinha": {
+          "inicial": { "yaw": 90, "pitch": -8 },
+          "hotspots": [
+            { "id": "bancada", "alvo": [-7.92, 5.45, 0.92], "titulo": "Bancada de mármore", "texto": "Tampo contínuo com cuba de embutir e cooktop." }
+          ]
+        },
+        "sacada": {
+          "inicial": { "yaw": 0, "pitch": -8 },
+          "hotspots": [
+            { "id": "churrasqueira", "alvo": [-6.9, 8.7, 1.0], "titulo": "Churrasqueira e bancada", "texto": "Sacada em L de {sacada} m², com churrasqueira, bancada com cuba e mesa para seis." },
+            { "id": "guarda", "alvo": [-11.2, 11.3, 0.95], "titulo": "Guarda-corpo de vidro", "texto": "{guardaCorpo} m de vidro, sem montante na frente da vista." }
+          ]
+        },
+        "suite": {
+          "inicial": { "yaw": -140, "pitch": -8 },
+          "hotspots": [
+            { "id": "pe", "alvo": [-11.2, 1.4, 2.7], "titulo": "Pé-direito {peDireito} m", "texto": "Do piso ao forro em todos os ambientes do apartamento." },
+            { "id": "armario", "alvo": [-11.6, 3.2, 1.3], "titulo": "Armário embutido", "texto": "Marcenaria em lâmina de carvalho." }
+          ]
+        },
+        "quarto2": {
+          "inicial": { "yaw": 10, "pitch": -8 },
+          "hotspots": [
+            { "id": "brise", "alvo": [-6.2, 7.9, 1.7], "titulo": "Brises na fachada", "texto": "Lâminas verticais diante do vidro filtram o sol e dão privacidade." }
+          ]
+        },
+        "banho": {
+          "inicial": { "yaw": -90, "pitch": -8 },
+          "hotspots": [
+            { "id": "porcelanato", "alvo": [-6.3, 0.7, 0], "titulo": "Porcelanato 120 × 60", "texto": "Placas grandes cinza-claro no piso e nas paredes, junta de 3 mm." }
+          ]
+        }
+      }
+    },
+    {
+      "id": "condominio",
+      "grupo": "condominio",
+      "nome": "Áreas comuns",
+      "panos": "panos/comum",
+      "inicio": "hall",
+      "nos": {
+        "hall": {
+          "inicial": { "yaw": -110, "pitch": 0 },
+          "hotspots": [
+            { "id": "pe", "alvo": [6.6, 3.6, 4.9], "titulo": "Pé-direito de {peDireitoTerreo} m", "texto": "Pé-direito duplo em todo o térreo." },
+            { "id": "recepcao", "alvo": [9.5, 0.1, 1.05], "titulo": "Recepção em travertino", "texto": "Recepção 24 horas; balcão, banco e núcleo revestidos de pedra natural." }
+          ]
+        },
+        "academia": {
+          "inicial": { "yaw": 90, "pitch": -4 },
+          "hotspots": [
+            { "id": "jardim", "alvo": [10.95, -3.8, 1.6], "titulo": "Vista para o jardim", "texto": "Esteiras viradas para o vidro e luz natural o dia todo." },
+            { "id": "espelho", "alvo": [0.2, -3.6, 1.4], "titulo": "Parede espelhada", "texto": "Área de peso livre com rack de halteres e bancos." }
+          ]
+        },
+        "salao": {
+          "inicial": { "yaw": 160, "pitch": -4 },
+          "hotspots": [
+            { "id": "mesa", "alvo": [-7.7, 1.0, 0.76], "titulo": "Mesa para 24", "texto": "Uma mesa só, para a festa inteira sentar junto." },
+            { "id": "cozinha", "alvo": [-4.75, 3.6, 1.0], "titulo": "Cozinha de apoio", "texto": "Bancada com cuba, cooktop e armário aéreo." },
+            { "id": "terraco", "alvo": [-12.6, -0.3, 1.0], "titulo": "Terraço coberto", "texto": "Estar externo sob a laje, aberto para o jardim." }
+          ]
+        },
+        "rooftop": {
+          "inicial": { "yaw": -70, "pitch": -6 },
+          "hotspots": [
+            { "id": "piscina", "alvo": [-2.0, 5.2, 0], "titulo": "Piscina aquecida", "texto": "Borda de pedra, guarda-corpo de vidro e a cidade inteira ao fundo." },
+            { "id": "pavilhao", "alvo": [2.0, -3.0, 1.6], "titulo": "Pavilhão de vidro", "texto": "Estar, mesa para 12 e bar, sob a cobertura flutuante." }
+          ]
+        }
+      }
     }
   ]
 }

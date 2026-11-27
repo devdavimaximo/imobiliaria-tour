@@ -52,6 +52,14 @@ export async function boot3d(scroll: Scroll, slug: string | null): Promise<void>
     const f = COVER_FRAMES.find((x) => x.id === params.frame);
     if (!f) console.warn(`[frames] ${params.frame} não existe`);
     else if (!f.ready) console.info(`[frames] ${f.id} (${f.name}) ainda não tem cena; capturando placeholder.`);
+    // Frame do tour (F9/F10 com ?tour=): espera o TourApp avisar que os tiles em alta entraram.
+    if (new URLSearchParams(location.search).has('tour')) {
+      await new Promise<void>((res) => {
+        if ('tourFrame' in html.dataset) return res();
+        const mo = new MutationObserver(() => 'tourFrame' in html.dataset && (mo.disconnect(), res()));
+        mo.observe(html, { attributes: true, attributeFilter: ['data-tour-frame'] });
+      });
+    }
   }
   requestAnimationFrame(() => requestAnimationFrame(() => (html.dataset.frameReady = '')));
 }

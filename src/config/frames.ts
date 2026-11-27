@@ -8,8 +8,8 @@ export interface CoverFrame {
   /** true = já existe algo real para capturar (os demais saem como placeholder até a sessão deles). */
   ready: boolean;
   /**
-   * Página de captura no lugar de `?frame=` (só dev). F3–F7: o panorama renderizado em tiles no mesmo PSV/zoom do
-   * tour, até a M-12 ligar os renders ao tour; depois disso volta a ser `?frame=`.
+   * Página de captura no lugar de `?frame=`. F3–F8: o panorama em tiles no mesmo PSV/zoom do tour, sem a UI (só dev,
+   * `proposta/panos.html`). F9–F10: o próprio tour, por deep link.
    */
   pagina?: string;
 }
@@ -23,6 +23,6 @@ export const COVER_FRAMES: CoverFrame[] = [
   { id: 'F6', name: 'Tour 3Q · living à noite', pagina: 'proposta/panos.html?no=living&v=noite_media&yaw=-48&pitch=-4', ready: true },
   { id: 'F7', name: 'Tour 2Q · suíte', pagina: 'proposta/panos.html?set=2q&no=suite&v=dia_media&yaw=-140&pitch=-8', ready: true },
   { id: 'F8', name: 'Condomínio · rooftop ao entardecer', pagina: 'proposta/panos.html?set=comum&no=rooftop&v=dia_unica&yaw=-70&pitch=-6', ready: true },
-  { id: 'F9', name: 'Tour UI · planta + hotspot + lead', ready: false },
-  { id: 'F10', name: 'Mobile · tour 390×844', ready: false },
+  { id: 'F9', name: 'Tour UI · planta + hotspot + lead', pagina: '?frame=F9&tour=3q&no=living&faixa=media&yaw=8&pitch=-6', ready: true },
+  { id: 'F10', name: 'Mobile · tour 390×844', pagina: '?frame=F10&tour=3q&no=sacada&faixa=alta&yaw=10&pitch=-6', ready: true },
 ];

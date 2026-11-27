@@ -62,15 +62,15 @@ export function areasPlanta(p: Planta) {
 export const fmtM2 = (v: number, casas = 1) => v.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
 
 // ------------------------------------------------------------------------------------------------ desenho
-const COR = {
+export const COR = {
   papel: '#f7f4ee', parede: '#24262b', vidro: '#7d8c93', deck: '#e4d9c6', deckLinha: '#cdbfa8', flor: '#dfe3d6',
   social: '#efe7da', intimo: '#ece6dd', servico: '#e9e8e4', banho: '#e3e7e8', circulacao: '#f1ede6',
   movel: '#fbfaf7', movelLinha: '#8b8478', texto: '#2b2622', mudo: '#7a7167', acento: '#a07c45', nucleo: '#d9d4cb',
 } as const;
 const WALL = 0.13, FACE = 0.2;
 
-interface Opts { escala?: number; pad?: number; rotulos?: boolean; nos?: boolean; interativo?: boolean; pavimento?: boolean; id?: string }
-type Xf = (x: number, z: number) => [number, number];
+interface Opts { escala?: number; pad?: number; rotulos?: boolean; nos?: boolean; interativo?: boolean; pavimento?: boolean; id?: string; px?: boolean }
+export type Xf = (x: number, z: number) => [number, number];
 
 function rot(p: Planta, k: 1 | -1): Planta {
   if (k === 1) return p;
@@ -235,8 +235,9 @@ export function edges(p: Planta): Seg[] {
 export const onFacade = (s: Seg) =>
   (Math.abs(s[1] - s[3]) < EPS && Math.abs(Math.abs(s[1]) - GZ) < EPS) || (Math.abs(s[0] - s[2]) < EPS && Math.abs(Math.abs(s[0]) - GX) < EPS);
 
-/** Desenha uma unidade (ou o pavimento com `pavimento: true`, que leva as 4 unidades e o núcleo). */
-export function plantaSVG(tipos: Planta[], o: Opts = {}): string {
+/** Enquadramento do desenho: metros (eixos da torre) → px do SVG. O minimapa do tour usa o mesmo `T` para os nós. */
+export interface Frame { T: Xf; W: number; H: number; s: number }
+export function plantaFrame(tipos: Planta[], o: Opts = {}): Frame {
   const s = o.escala ?? 40, pad = o.pad ?? 0.6;
   const insts: Planta[] = o.pavimento ? tipos.flatMap((p) => [p, rot(p, -1)]) : tipos;
   // Limites: as unidades + suas sacadas (+ o núcleo no pavimento).
@@ -248,9 +249,15 @@ export function plantaSVG(tipos: Planta[], o: Opts = {}): string {
   }
   if (o.pavimento) xs.push(-HW - S.balanco, HW + S.balanco), zs.push(-HD - S.balanco, HD + S.balanco);
   const minX = Math.min(...xs) - pad, maxX = Math.max(...xs) + pad, minZ = Math.min(...zs) - pad, maxZ = Math.max(...zs) + pad;
-  const T: Xf = (x, z) => [(x - minX) * s, (maxZ - z) * s];
-  const W = (maxX - minX) * s, H = (maxZ - minZ) * s;
-  let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n2(W)} ${n2(H)}" class="pl"${o.id ? ` id="${o.id}"` : ''}>`;
+  return { T: (x, z) => [(x - minX) * s, (maxZ - z) * s], W: (maxX - minX) * s, H: (maxZ - minZ) * s, s };
+}
+
+/** Desenha uma unidade (ou o pavimento com `pavimento: true`, que leva as 4 unidades e o núcleo). */
+export function plantaSVG(tipos: Planta[], o: Opts = {}): string {
+  const insts: Planta[] = o.pavimento ? tipos.flatMap((p) => [p, rot(p, -1)]) : tipos;
+  const { T, W, H, s } = plantaFrame(tipos, o);
+  // `px`: tamanho intrínseco em px (o minimapa do tour carrega o SVG como imagem e mede por ele).
+  let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n2(W)} ${n2(H)}"${o.px ? ` width="${n2(W)}" height="${n2(H)}"` : ''} class="pl"${o.id ? ` id="${o.id}"` : ''}>`;
   svg += `<rect width="${n2(W)}" height="${n2(H)}" fill="${COR.papel}"/>`;
 
   if (o.pavimento) {
