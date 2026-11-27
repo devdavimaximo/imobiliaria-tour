@@ -21,8 +21,26 @@ import sys
 import time
 from mathutils import Color, Matrix, Vector
 
+try:
+    sys.stdout.reconfigure(line_buffering=True)  # o log do lote mostra cada nó na hora, não só no fim da etapa
+except Exception:
+    pass
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cidade  # noqa: E402  (vista pela janela: céu físico + cidade procedural, M-9)
+
 EXPOSICAO = 1.1  # interior de dia com a luz entrando pelas janelas (AgX)
+CEU_FORCA = 0.1  # céu físico do Blender (horizonte ≈ 13× mais claro que este fator): mesma luz de janela da M-8
+SOL_FORCA = 4.2
+HDRI_FORCA = 1.0  # só no teste da D3
 FILL_W_M2 = 4.0  # preenchimento no forro (W por m² de ambiente)
+# Noite (M-10, --hora=noite): hora azul lá fora (sol abaixo do horizonte, a oeste), interior com as luzes do decorado.
+NOITE = [False]
+EXPOSICAO_NOITE = 1.1
+CEU_NOITE_FORCA = 0.55
+SOL_NOITE = (-62.0, -4.5)  # azimute a partir do norte (negativo = oeste), elevação (graus)
+FILL_NOITE = 0.07  # fração do preenchimento de dia que fica à noite (rebote das luzes, sem cantos pretos)
+QUENTE = (1.0, 0.76, 0.52)  # ≈ 2700 K
+SPOT_W = {"social": 9.0, "circulacao": 7.0, "servico": 7.0, "intimo": 6.0, "banho": 7.0}
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
 
@@ -63,11 +81,11 @@ TEX = os.path.join(ROOT, "assets", "raw", "polyhaven")
 TEXTURAS = {
     "piso_madeira": ("laminate_floor_02", 2.0, None),
     "deck": ("wood_floor_deck", 2.0, "+1.0"),
-    "marmore": ("marble_01", 1.6, None),
     "freijo": ("oak_veneer_01", 1.4, None),
     "teca": ("oak_veneer_01", 1.4, "#8a5a36"),
     "linho": ("rough_linen", 0.7, "=#e6dfd2"),
     "boucle": ("wool_boucle", 0.6, "=#e9e2d5"),
+    "tapete": ("wool_boucle", 0.45, "=#94877a"),
     "jersey": ("cotton_jersey", 0.6, "=#f2eee8"),
     "felpa": ("terry_cloth", 0.4, "=#efe9df"),
     "tricot": ("knitted_fleece", 0.6, "=#cdbfa9"),
@@ -186,6 +204,71 @@ def mat(name):
             bsdf.inputs["Roughness"].default_value = 0.0
             bsdf.inputs["Transmission Weight"].default_value = 1.0
             bsdf.inputs["IOR"].default_value = 1.45
+        MATS[name] = m
+        return m
+    if name == "marmore":
+        # Mármore contínuo (o marble_01 mostrava juntas de placa; tampo real é peça única). Textura 3D nas coordenadas
+        # do objeto = metros do mundo: o veio continua do tampo para as laterais da ilha.
+        m, nt, bsdf = principled(name)
+        tc = nt.nodes.new("ShaderNodeTexCoord")
+        wv = nt.nodes.new("ShaderNodeTexWave")
+        wv.wave_type = "BANDS"
+        wv.inputs["Scale"].default_value = 0.9
+        wv.inputs["Distortion"].default_value = 7.0
+        wv.inputs["Detail"].default_value = 5.0
+        wv.inputs["Detail Scale"].default_value = 1.4
+        nt.links.new(tc.outputs["Object"], wv.inputs["Vector"])
+        cr = nt.nodes.new("ShaderNodeValToRGB")
+        cr.color_ramp.elements[0].position = 0.0
+        cr.color_ramp.elements[0].color = lin("#8f8a83")
+        cr.color_ramp.elements[1].position = 0.12
+        cr.color_ramp.elements[1].color = lin("#ebe8e3")
+        nt.links.new(wv.outputs["Fac"], cr.inputs["Fac"])
+        nz = nt.nodes.new("ShaderNodeTexNoise")
+        nz.inputs["Scale"].default_value = 6.0
+        nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
+        mx = nt.nodes.new("ShaderNodeMix")
+        mx.data_type = "RGBA"
+        mx.blend_type = "MULTIPLY"
+        mx.inputs["Factor"].default_value = 0.08
+        nt.links.new(cr.outputs["Color"], mx.inputs["A"])
+        nt.links.new(nz.outputs["Color"], mx.inputs["B"])
+        nt.links.new(mx.outputs["Result"], bsdf.inputs["Base Color"])
+        bsdf.inputs["Roughness"].default_value = 0.14
+        MATS[name] = m
+        return m
+    if name in ("papel_aceso", "led"):
+        # Noite: cúpula de papel acesa (luz difusa, amostrada como luz) e o disco/fita de LED (só aparece; a luz real é
+        # a lâmpada ao lado, então não entra na amostragem).
+        m, nt, bsdf = principled(name)
+        bsdf.inputs["Base Color"].default_value = lin("#f6f1e6")
+        bsdf.inputs["Emission Color"].default_value = (*QUENTE, 1.0)
+        bsdf.inputs["Emission Strength"].default_value = 6.0 if name == "papel_aceso" else 25.0
+        if name == "led":
+            try:
+                m.emission_sampling = "NONE"
+            except Exception:
+                pass
+        MATS[name] = m
+        return m
+    if name == "tela":
+        # Quadro abstrato em campos de cor (areia, terracota, oliva), sem figura: styling de decorado.
+        m, nt, bsdf = principled(name)
+        tc = nt.nodes.new("ShaderNodeTexCoord")
+        nz = nt.nodes.new("ShaderNodeTexNoise")
+        nz.inputs["Scale"].default_value = 2.2
+        nz.inputs["Detail"].default_value = 1.0
+        nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
+        cr = nt.nodes.new("ShaderNodeValToRGB")
+        cr.color_ramp.interpolation = "CONSTANT"
+        cr.color_ramp.elements[0].color = lin("#e4dccd")
+        cr.color_ramp.elements[1].position = 0.56
+        cr.color_ramp.elements[1].color = lin("#b47a56")
+        e = cr.color_ramp.elements.new(0.42)
+        e.color = lin("#8b8a62")
+        nt.links.new(nz.outputs["Fac"], cr.inputs["Fac"])
+        nt.links.new(cr.outputs["Color"], bsdf.inputs["Base Color"])
+        bsdf.inputs["Roughness"].default_value = 0.9
         MATS[name] = m
         return m
     if name == "porcelanato":
@@ -444,7 +527,7 @@ def proc_piece(p, y0, d):
         px0, pz0, px1, pz1 = lado_rect((x0 + 0.08, z0 + 0.08, x1 - 0.08, z1 - 0.08), head, 0.45)
         box(nm + "_travesseiro", px0, y + 0.5, pz0, px1, y + 0.62, pz1, "jersey", bevel=0.05)
         fx0, fz0, fx1, fz1 = lado_rect((x0 - 0.02, z0 - 0.02, x1 + 0.02, z1 + 0.02), f, 0.45)
-        box(nm + "_manta", fx0, y + 0.5, fz0, fx1, y + 0.53, fz1, "tricot", bevel=0.01)
+        box(nm + "_manta", fx0, y + 0.5, fz0, fx1, y + 0.53, fz1, p.get("mat") or "tricot", bevel=0.01)
     elif k == "sofa":
         mt = p.get("mat") or "linho"
         back = oposto(f)
@@ -470,7 +553,7 @@ def proc_piece(p, y0, d):
                 box(nm + "_pe", x0 + 0.12, y, zz, x1 - 0.12, y + h - 0.04, zz + 0.06, mt)
     elif k == "pendente":
         cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
-        ellipsoid(nm, cx, y + 0.2, cz, 0.22, 0.2, 0.22, "papel")
+        ellipsoid(nm, cx, y + 0.2, cz, 0.22, 0.2, 0.22, "papel_aceso" if NOITE[0] else "papel")
         cylinder(nm + "_cabo", cx, y + 0.38, cz, 0.004, d["peDireito"] - (p.get("y", 0) + 0.38), "escuro")
     elif k == "tapete":
         box(nm, x0, y, z0, x1, y + h, z1, p.get("mat") or "boucle", bevel=0.008)
@@ -489,7 +572,9 @@ def proc_piece(p, y0, d):
         box(nm + "_tampo", x0, y + 0.8, z0, x1, y + 0.83, z1, "marmore")
         cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
         cylinder(nm + "_cuba", cx, y + 0.83, cz, min(x1 - x0, z1 - z0) * 0.36, 0.13, "ceramica")
-        ex0, ez0, ex1, ez1 = lado_rect((x0, z0, x1, z1), wall, 0.015)
+        # 4 cm de espessura a partir da borda da bancada: o revestimento do banho vai até 7,5 cm do eixo da parede e,
+        # com 1,5 cm, o espelho (de 5 a 6,5 cm) ficava escondido atrás do porcelanato.
+        ex0, ez0, ex1, ez1 = lado_rect((x0, z0, x1, z1), wall, 0.04)
         box(nm + "_espelho", ex0, y + 1.0, ez0, ex1, y + 1.9, ez1, "espelho", bevel=0)
         tx0, tz0, tx1, tz1 = lado_rect((x0, z0, x1, z1), wall, 0.08)
         tcx, tcz = (tx0 + tx1) / 2, (tz0 + tz1) / 2
@@ -546,6 +631,14 @@ def proc_piece(p, y0, d):
         top = d["peDireito"] + 0.0
         box(nm + "_coifa", x0 + 0.05, y + 1.75, z0 + 0.05, x1 - 0.05, y + 1.95, z1 - 0.05, "inox")
         box(nm + "_duto", x0 + 0.2, y + 1.95, z0 + 0.25, x1 - 0.2, y + top, z1 - 0.25, "inox")
+    elif k == "quadro":
+        # Moldura fina de freijó + tela, encostado na parede (r = faixa de 3 cm junto dela).
+        box(nm + "_moldura", x0, y, z0, x1, y + h, z1, "freijo", bevel=0.003)
+        ins = 0.025
+        if (x1 - x0) < (z1 - z0):
+            box(nm + "_tela", x0 - 0.002, y + ins, z0 + ins, x1 + 0.002, y + h - ins, z1 - ins, "tela", bevel=0)
+        else:
+            box(nm + "_tela", x0 + ins, y + ins, z0 - 0.002, x1 - ins, y + h - ins, z1 + 0.002, "tela", bevel=0)
     elif k == "toalha":
         for i in range(3):
             box(nm + f"_{i}", x0, y + i * 0.06, z0, x1, y + i * 0.06 + 0.055, z1, "felpa", bevel=0.02)
@@ -554,7 +647,7 @@ def proc_piece(p, y0, d):
 
 
 # ------------------------------------------------------------------ montagem
-def build(d):
+def build(d, vista="cidade"):
     y0 = d["y0"]
     H = d["peDireito"]
     CEIL_H[0] = H
@@ -568,12 +661,17 @@ def build(d):
     for key, boxes in by.items():
         m = key.replace("acima_", "")
         boxes_obj("torre_" + key, boxes, mm.get(m, "concreto"), "acima" if key.startswith("acima_") else "torre")
-    ent = {}
-    for bx in d["entorno"]:
-        ent.setdefault(bx["m"], []).append([bx["x0"], bx["y0"], bx["z0"], bx["x1"], bx["y1"], bx["z1"]])
-    for m, boxes in ent.items():
-        boxes_obj("entorno_" + m, boxes, m, "entorno")
-    boxes_obj("chao", [[-1500, -0.2, -1500, 1500, 0, 1500]], "chao", "entorno")
+    # Vista pela janela (D3, M-9): cidade procedural em volta das quadras do hero; no teste "hdri" a foto é o fundo.
+    stats = {}
+    if vista == "cidade":
+        ent, arv = [], []
+        for bx in d["entorno"]:
+            p, q = b(bx["x0"], bx["y0"], bx["z0"]), b(bx["x1"], bx["y1"], bx["z1"])
+            if bx["m"] == "arvore":
+                arv.append(((p.x + q.x) / 2, (p.y + q.y) / 2))
+            else:
+                ent.append((min(p.x, q.x), min(p.y, q.y), min(p.z, q.z), max(p.x, q.x), max(p.y, q.y), max(p.z, q.z), bx["m"]))
+        stats = cidade.build_city(bpy.context.scene, ent, col("entorno"), tower_half=tuple(d["torreMeia"]), arvores_hero=arv)
 
     # Pisos e forros por ambiente.
     piso = {"social": "piso_madeira", "intimo": "piso_madeira", "circulacao": "piso_madeira", "banho": "porcelanato", "servico": "porcelanato"}
@@ -677,6 +775,8 @@ def build(d):
                 p["abertos"], p["parede"] = box_lados(d, p["r"])
             proc_piece(p, y0, d)
             log.append({"proc": p["proc"], "nota": p.get("nota", "")})
+    if stats:
+        log.append({"cidade": stats})
     return log
 
 
@@ -711,46 +811,26 @@ def setup_device(scene):
     return "CPU"
 
 
-def setup_light(scene, d):
-    world = bpy.data.worlds.new("ceu_dia")
-    scene.world = world
-    nt = use_nodes(world)
-    nt.nodes.clear()
-    out = nt.nodes.new("ShaderNodeOutputWorld")
-    bg = nt.nodes.new("ShaderNodeBackground")
-    bg.inputs["Strength"].default_value = 1.6
-    tc = nt.nodes.new("ShaderNodeTexCoord")
-    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
-    nt.links.new(tc.outputs["Generated"], sep.inputs[0])
-
-    def ramp(a, b_, c0, c1):
-        r = nt.nodes.new("ShaderNodeMapRange")
-        r.clamp = True
-        r.inputs["From Min"].default_value = a
-        r.inputs["From Max"].default_value = b_
-        nt.links.new(sep.outputs["Z"], r.inputs["Value"])
-        mx = nt.nodes.new("ShaderNodeMix")
-        mx.data_type = "RGBA"
-        nt.links.new(r.outputs["Result"], mx.inputs["Factor"])
-        if isinstance(c0, tuple):
-            mx.inputs["A"].default_value = c0
-        else:
-            nt.links.new(c0, mx.inputs["A"])
-        mx.inputs["B"].default_value = c1
-        return mx.outputs["Result"]
-
-    low = ramp(-0.3, 0.0, lin("#7d776d"), lin("#dfe6ec"))
-    sky = ramp(0.0, 0.8, low, lin("#7aa0cc"))
-    nt.links.new(sky, bg.inputs["Color"])
-    nt.links.new(bg.outputs["Background"], out.inputs["Surface"])
+def setup_light(scene, d, vista="cidade"):
+    sd = d["sol"]
+    sol_b = b(sd[0], sd[1], sd[2]).normalized()
+    if NOITE[0]:
+        az, el = (math.radians(v) for v in SOL_NOITE)
+        sol_n = b(math.sin(az) * math.cos(el), math.sin(el), math.cos(az) * math.cos(el)).normalized()
+        cidade.setup_sky(scene, tuple(sol_n), d["y0"] + d["alturaOlho"], CEU_NOITE_FORCA, 0.6)
+        luzes_noite(scene, d)
+        return
+    if vista == "hdri":
+        cidade.setup_hdri(scene, os.path.join(TEX, "rooftop_day", "rooftop_day.hdr"), HDRI_FORCA, 0.0)
+    else:
+        cidade.setup_sky(scene, tuple(sol_b), d["y0"] + d["alturaOlho"], CEU_FORCA, 0.6)
 
     s = bpy.data.lights.new("sol", type="SUN")
-    s.energy = 4.2
+    s.energy = SOL_FORCA
     s.angle = math.radians(0.6)
     s.color = (1.0, 0.95, 0.88)
     o = bpy.data.objects.new("sol", s)
-    sd = d["sol"]
-    o.rotation_euler = b(sd[0], sd[1], sd[2]).normalized().to_track_quat("Z", "Y").to_euler()
+    o.rotation_euler = sol_b.to_track_quat("Z", "Y").to_euler()
     scene.collection.objects.link(o)
 
     # Preenchimento suave no forro de cada ambiente (luz rebatida de decorado), invisível para a câmera.
@@ -793,6 +873,100 @@ def setup_light(scene, d):
         scene.collection.objects.link(po)
 
 
+def _luz(scene, nome, tipo, pos, energia, raio=0.05, area=None, spot=80.0):
+    """Lâmpada quente; spot e área apontam para baixo (-Z do Blender, o padrão)."""
+    L = bpy.data.lights.new(nome, type=tipo)
+    L.energy = energia
+    L.color = QUENTE
+    if tipo in ("POINT", "SPOT"):
+        L.shadow_soft_size = raio
+    if tipo == "SPOT":
+        L.spot_size = math.radians(spot)
+        L.spot_blend = 0.65
+    if tipo == "AREA":
+        L.shape = "RECTANGLE"
+        L.size, L.size_y = area
+    o = bpy.data.objects.new(nome, L)
+    o.location = pos
+    scene.collection.objects.link(o)
+    return o
+
+
+def _pontos(lo, hi, passo, margem):
+    """Posições ao longo de [lo, hi] com `margem` nas pontas e espaçamento ≈ `passo` (uma só no meio se não couber)."""
+    span = hi - lo - 2 * margem
+    if span < passo * 0.6:
+        return [(lo + hi) / 2]
+    n = round(span / passo) + 1
+    return [lo + margem + span * i / (n - 1) for i in range(n)]
+
+
+def luzes_noite(scene, d):
+    """Iluminação de decorado à noite: spots embutidos no forro (disco de LED visível), pendente de papel aceso sobre a
+    mesa, abajur de piso, pendentes de cabeceira, fita de LED sob o armário aéreo e sobre o espelho dos banhos, spots no
+    forro da sacada; e um resto do preenchimento de dia (rebote), para os cantos não ficarem pretos.
+    As peças visíveis (discos, fitas) só existem à noite: de dia o disco branco no forro branco não se nota."""
+    y0, H = d["y0"], d["peDireito"]
+    pecas = d["pecas"]
+    centro = lambda r: ((r[0] + r[2]) / 2, (r[1] + r[3]) / 2)
+    pend = [centro(p["r"]) for p in pecas if p.get("proc") == "pendente" or p.get("id") == "pendente_papel"]
+    n = 0
+
+    def spot(x, z, w, teto, nome):
+        _luz(scene, nome, "SPOT", b(x, teto - 0.02, z), w, 0.03)
+        cylinder(nome + "_disco", x, teto - 0.006, z, 0.035, 0.005, "led", "mobiliario", verts=24)
+
+    for a in d["ambientes"]:
+        for i, r in enumerate(a["rects"]):
+            w, dd = r[2] - r[0], r[3] - r[1]
+            if w * dd < 0.8:
+                continue
+            for x in _pontos(r[0], r[2], 1.7, 0.65):
+                for z in _pontos(r[1], r[3], 1.7, 0.65):
+                    if any(math.hypot(x - px, z - pz) < 0.8 for px, pz in pend):
+                        continue
+                    spot(x, z, SPOT_W.get(a["tipo"], 6.0), y0 + H, f"spot_{a['id']}_{n}")
+                    n += 1
+            al = _luz(scene, f"rebote_{a['id']}_{i}", "AREA", b((r[0] + r[2]) / 2, y0 + H - 0.02, (r[1] + r[3]) / 2), FILL_W_M2 * FILL_NOITE * w * dd, area=(w * 0.7, dd * 0.7))
+            al.visible_camera = False
+            al.visible_glossy = False
+
+    for k, p in enumerate(pecas):
+        r = p["r"]
+        cx, cz = centro(r)
+        if p.get("proc") == "pendente" or p.get("id") == "pendente_papel":
+            _luz(scene, f"pendente_{k}", "POINT", b(cx, y0 + p.get("y", 0.0) - 0.03, cz), 22.0, 0.08)
+        elif p.get("id") == "luminaria_piso":
+            _luz(scene, f"abajur_{k}", "POINT", b(cx, y0 + 1.42, cz), 24.0, 0.1)
+        elif p.get("id") == "modern_ceiling_lamp_01":
+            _luz(scene, f"cabeceira_{k}", "POINT", b(cx, y0 + p.get("y", 0.0) + 0.05, cz), 8.0, 0.03)
+        elif p.get("proc") == "aereo":
+            ax0, az0, ax1, az1 = lado_rect(r, p.get("f") or "s", 0.35)
+            fx0, fz0, fx1, fz1 = lado_rect((ax0, az0, ax1, az1), oposto(p.get("f") or "s"), 0.05)
+            yb = y0 + p.get("y", 0.0)
+            box(f"fita_aereo_{k}", fx0 + 0.02, yb - 0.008, fz0, fx1 - 0.02, yb - 0.001, fz1, "led", bevel=0)
+            comp = max(fx1 - fx0, fz1 - fz0)
+            _luz(scene, f"fita_aereo_{k}", "AREA", b((fx0 + fx1) / 2, yb - 0.012, (fz0 + fz1) / 2), 18.0 * comp, area=(max(fx1 - fx0, 0.03), max(fz1 - fz0, 0.03)))
+        elif p.get("proc") == "bancada_banho":
+            ex0, ez0, ex1, ez1 = lado_rect(r, p.get("f") or "s", 0.05)
+            box(f"fita_espelho_{k}", ex0, y0 + 1.9, ez0, ex1, y0 + 1.915, ez1, "led", bevel=0)
+            _luz(scene, f"fita_espelho_{k}", "AREA", b((ex0 + ex1) / 2, y0 + 1.89, (ez0 + ez1) / 2), 14.0, area=(max(ex1 - ex0, 0.04), max(ez1 - ez0, 0.04)))
+
+    # Sacada: spots no forro (face de baixo da laje de cima), no meio de cada braço do L.
+    poly = d["sacada"]["poly"]
+    xm, ze, xe, zr = poly[0][0], poly[1][1], poly[2][0], poly[3][1]
+    gx, gz = poly[4][0], poly[0][1]
+    teto = d.get("tetoSacada", y0 + 2.73)
+    # 20 W (com 10 W o deck escuro sumia no preto).
+    for x in _pontos(min(xm, xe), max(xm, xe), 1.9, 0.7):
+        spot(x, (gz + ze) / 2, 20.0, teto, f"spot_sacada_{n}")
+        n += 1
+    for z in _pontos(min(zr, gz), max(zr, gz), 1.9, 0.7):
+        spot((gx + xe) / 2, z, 20.0, teto, f"spot_sacada_{n}")
+        n += 1
+    print(f"[apto] noite: {n} spots + pendentes, abajur, fitas de LED")
+
+
 def setup_render(scene, samples, res_w):
     cy = scene.cycles
     cy.samples = samples
@@ -824,7 +998,7 @@ def setup_render(scene, samples, res_w):
         vs.look = "AgX - Medium High Contrast"
     except Exception:
         pass
-    vs.exposure = EXPOSICAO
+    vs.exposure = EXPOSICAO_NOITE if NOITE[0] else EXPOSICAO
 
 
 def pano_camera(scene):
@@ -856,17 +1030,24 @@ def main():
         d = json.load(fh)
     out = args["out"]
     modo = args.get("modo", "preview")
-    samples = int(args.get("samples", "48" if modo == "preview" else "512"))
+    hora = args.get("hora", "dia")
+    NOITE[0] = cidade.NOITE[0] = hora == "noite"
+    # Final: 8192 px a 16 amostras + OIDN. Nesta máquina (CPU de notebook, sem GPU no Cycles) dá ≈ 40–60 min por nó;
+    # o tour quase sempre mostra o nível 4096, onde isso equivale a 64 amostras por pixel. À noite 24 (luzes pequenas
+    # fazem mais ruído).
+    samples = int(args.get("samples", "48" if modo == "preview" else ("24" if NOITE[0] else "16")))
     res = int(args.get("res", "1536" if modo == "preview" else "8192"))
     force = args.get("force") == "true"
+    vista = args.get("vista", "cidade")
+    tag = args.get("tag", "")
     nos = [n for n in d["nos"] if "nos" not in args or n["id"] in args["nos"].split(",")]
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     device = setup_device(scene)
     t0 = time.time()
-    log = build(d)
-    setup_light(scene, d)
+    setup_light(scene, d, vista)  # antes da cidade: a neblina dos materiais usa os parâmetros do céu
+    log = build(d, vista)
     setup_render(scene, samples, res)
     print(f"[apto] Blender {bpy.app.version_string}, {device}; montado em {time.time() - t0:.1f} s; {len(log)} peças; provisórias: {d['provisorias']}")
     os.makedirs(out, exist_ok=True)
@@ -875,8 +1056,15 @@ def main():
     if "blend" in args:
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(args["blend"]))
 
+    # Tempos acumulam entre etapas (antes cada etapa sobrescrevia o arquivo).
+    tpath = os.path.join(out, f"tempos_{modo}.json")
+    try:
+        with open(tpath, encoding="utf-8") as fh:
+            tempos_ant = json.load(fh).get("segundos", {})
+    except Exception:
+        tempos_ant = {}
     tempos = {}
-    sufixo = f"dia_{d['faixa']}" + ("_preview" if modo == "preview" else "")
+    sufixo = f"{hora}_{d['faixa']}" + (f"_{tag}" if tag else "") + ("_preview" if modo == "preview" else "")
     cam = pano_camera(scene)
     for n in nos:
         path = os.path.join(out, n["id"], f"{sufixo}.png")
@@ -888,8 +1076,11 @@ def main():
         cam.rotation_euler = (math.pi / 2, 0, 0)  # centro da imagem = norte (+Y no Blender)
         t1 = time.time()
         render_to(scene, path)
-        tempos[n["id"]] = round(time.time() - t1)
-        print(f"[apto] {n['id']}: {tempos[n['id']]} s → {path}")
+        seg = round(time.time() - t1)
+        tempos[f"{n['id']}/{sufixo}"] = seg
+        print(f"[apto] {n['id']}: {seg} s → {path}")
+        with open(tpath, "w", encoding="utf-8") as fh:
+            json.dump({"blender": bpy.app.version_string, "device": device, "samples": samples, "res": res, "segundos": {**tempos_ant, **tempos}}, fh)
 
     if args.get("planta") == "true":
         path = os.path.join(out, f"planta_{sufixo}.png")
@@ -919,8 +1110,7 @@ def main():
             render_to(scene, path)
             print(f"[apto] planta → {path}")
 
-    with open(os.path.join(out, f"tempos_{modo}.json"), "w", encoding="utf-8") as fh:
-        json.dump({"blender": bpy.app.version_string, "device": device, "samples": samples, "res": res, "segundos": tempos}, fh)
 
-
-main()
+# Com -P o Blender roda o script como __main__; build_comuns.py importa este módulo só pelas funções.
+if __name__ == "__main__":
+    main()

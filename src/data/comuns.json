@@ -1,0 +1,123 @@
+{
+  "_comentario": "Áreas comuns do tour (M-11): plantas do térreo e do rooftop, nos eixos da torre (x leste, z norte, metros; origem no centro da torre). O pé-direito do térreo, a altura do rooftop, a piscina e o pavilhão vêm de torre.json (não se repetem aqui). rects = [x0, z0, x1, z1]. Móveis: t = tipo, f = para onde a peça olha (n/s/l/o). Nós: pos [x, z], horas renderizadas. Lidos por tools/blender/export-comuns.ts e, na M-12, pelo tour (planta do condomínio).",
+  "alturaOlho": 1.58,
+  "pavimentos": [
+    {
+      "id": "terreo",
+      "nome": "Térreo",
+      "ambientes": [
+        { "id": "hall", "nome": "Hall de entrada", "tipo": "social", "piso": "pedra_piso", "rects": [[4.4, -1, 11, 6], [-4.4, 3.6, 4.4, 6]] },
+        { "id": "elevadores", "nome": "Hall dos elevadores", "tipo": "circulacao", "piso": "pedra_piso", "forro": 2.8, "rects": [[-4.4, -1, 4.4, 1]] },
+        { "id": "academia", "nome": "Academia", "tipo": "social", "piso": "borracha", "rects": [[4.4, -6, 11, -1], [-4.4, -6, 4.4, -3.6]] },
+        { "id": "salao", "nome": "Salão de festas", "tipo": "social", "piso": "piso_madeira", "rects": [[-11, -6, -4.4, 6]] }
+      ],
+      "nucleo": [[-4.4, -3.6, 4.4, -1], [-4.4, 1, 4.4, 3.6]],
+      "paredes": [
+        { "de": [-4.4, -6], "ate": [-4.4, -3.6], "mat": "pintura", "off": [0, 0.12] },
+        { "de": [-4.4, 3.6], "ate": [-4.4, 6], "mat": "pintura", "off": [0, 0.12] },
+        { "de": [4.4, -1], "ate": [11, -1], "mat": "vidro", "off": [-0.02, 0], "vaos": [[9.3, 10.3]] }
+      ],
+      "revestimentos": [
+        { "de": [-4.4, -5.98], "ate": [-4.4, -1], "lado": "o", "mat": "ripado" },
+        { "de": [-4.4, 1], "ate": [-4.4, 5.98], "lado": "o", "mat": "ripado" },
+        { "de": [-4.27, -3.6], "ate": [4.4, -3.6], "lado": "s", "mat": "espelho", "y": [0.15, 2.4] },
+        { "de": [4.4, -3.585], "ate": [4.4, -1.03], "lado": "l", "mat": "espelho", "y": [0.15, 2.4] }
+      ],
+      "elevadores": { "face": 1, "portas": [[-3.4, -2.3], [-0.55, 0.55], [2.3, 3.4]], "escada": { "face": -1, "x": [-3.3, -2.4] } },
+      "entrada": { "z": 6, "x": [6.4, 8.4] },
+      "moveis": [
+        { "t": "recepcao", "r": [8.4, -0.25, 10.6, 0.5], "f": "n" },
+        { "t": "tapete", "r": [5.0, 2.3, 8.4, 5.2] },
+        { "t": "sofa", "r": [5.5, 2.45, 7.9, 3.35], "f": "n" },
+        { "t": "poltrona", "r": [5.4, 4.2, 6.2, 5.0], "f": "s" },
+        { "t": "poltrona", "r": [7.2, 4.2, 8.0, 5.0], "f": "s" },
+        { "t": "mesa_centro", "r": [6.2, 3.55, 7.2, 4.15] },
+        { "t": "luminaria", "r": [8.0, 2.5, 8.4, 2.9] },
+        { "t": "pendente", "r": [6.45, 3.6, 6.95, 4.1], "y": 3.3 },
+        { "t": "planta", "r": [10.0, 5.0, 10.7, 5.7] },
+        { "t": "planta", "r": [4.7, -0.7, 5.4, 0.0] },
+        { "t": "banco", "r": [-0.9, 4.1, 0.9, 5.4], "f": "n" },
+        { "t": "planta", "r": [-3.9, 4.9, -3.2, 5.6] },
+        { "t": "planta", "r": [3.0, 4.9, 3.7, 5.6] },
+
+        { "t": "esteira", "r": [8.9, -5.4, 10.8, -4.6], "f": "l" },
+        { "t": "esteira", "r": [8.9, -4.2, 10.8, -3.4], "f": "l" },
+        { "t": "esteira", "r": [8.9, -3.0, 10.8, -2.2], "f": "l" },
+        { "t": "rack_halteres", "r": [-1.6, -4.05, 1.6, -3.66], "f": "s" },
+        { "t": "banco_supino", "r": [-0.3, -5.5, 0.3, -4.3], "f": "n" },
+        { "t": "banco_supino", "r": [6.6, -4.6, 7.2, -3.4], "f": "n" },
+        { "t": "colchonete", "r": [2.0, -5.6, 2.6, -4.0] },
+        { "t": "colchonete", "r": [2.9, -5.6, 3.5, -4.0] },
+        { "t": "planta", "r": [-4.1, -5.7, -3.5, -5.1] },
+        { "t": "planta", "r": [10.3, -1.75, 10.85, -1.2] },
+
+        { "t": "mesa", "r": [-8.3, -2.0, -7.1, 4.0], "n": 24 },
+        { "t": "pendente", "r": [-7.95, -1.25, -7.45, -0.75], "y": 1.8 },
+        { "t": "pendente", "r": [-7.95, 0.25, -7.45, 0.75], "y": 1.8 },
+        { "t": "pendente", "r": [-7.95, 1.75, -7.45, 2.25], "y": 1.8 },
+        { "t": "pendente", "r": [-7.95, 3.25, -7.45, 3.75], "y": 1.8 },
+        { "t": "bancada", "r": [-5.05, 1.6, -4.46, 5.4], "f": "l", "aereo": true },
+        { "t": "cuba", "r": [-5.0, 2.4, -4.5, 3.1] },
+        { "t": "cooktop", "r": [-5.0, 4.0, -4.5, 4.7] },
+        { "t": "aparador", "r": [-4.95, -5.4, -4.5, -1.6], "f": "o" },
+        { "t": "tapete", "r": [-10.8, -5.9, -7.2, -3.4] },
+        { "t": "sofa", "r": [-10.7, -5.8, -8.3, -4.9], "f": "n" },
+        { "t": "poltrona", "r": [-7.7, -5.4, -6.9, -4.6], "f": "o" },
+        { "t": "mesa_centro", "r": [-10.0, -4.6, -9.0, -4.0] },
+        { "t": "planta", "r": [-10.8, 5.2, -10.1, 5.9] },
+        { "t": "planta", "r": [-5.45, 0.95, -4.85, 1.5] },
+        { "t": "estar_externo", "r": [-13.8, -2.2, -11.4, 1.6], "f": "o" },
+        { "t": "planta_externa", "r": [-13.7, 3.0, -13.1, 3.6] },
+        { "t": "planta_externa", "r": [-13.7, -4.4, -13.1, -3.8] }
+      ],
+      "nos": [
+        { "id": "hall", "nome": "Hall de entrada", "pos": [9.5, 3.2], "horas": ["dia"] },
+        { "id": "academia", "nome": "Academia", "pos": [5.4, -5.0], "horas": ["dia"] },
+        { "id": "salao", "nome": "Salão de festas", "pos": [-9.4, 4.8], "horas": ["dia"] }
+      ]
+    },
+    {
+      "id": "rooftop",
+      "nome": "Rooftop",
+      "ambientes": [
+        { "id": "pavilhao", "nome": "Pavilhão do rooftop", "tipo": "social", "piso": "porcelanato" },
+        { "id": "deck", "nome": "Deck da piscina", "tipo": "externo", "piso": "deck" }
+      ],
+      "moveis": [
+        { "t": "espreguicadeira", "r": [7.4, 2.95, 9.4, 3.65], "f": "o" },
+        { "t": "espreguicadeira", "r": [7.4, 4.35, 9.4, 5.05], "f": "o" },
+        { "t": "espreguicadeira", "r": [7.4, 5.75, 9.4, 6.45], "f": "o" },
+        { "t": "mesa_lateral", "r": [9.0, 3.8, 9.4, 4.2] },
+        { "t": "mesa_lateral", "r": [9.0, 5.2, 9.4, 5.6] },
+        { "t": "planta_externa", "r": [13.2, 8.2, 13.8, 8.8] },
+        { "t": "planta_externa", "r": [5.6, 8.3, 6.2, 8.9] },
+        { "t": "planta_externa", "r": [13.2, -8.8, 13.8, -8.2] },
+        { "t": "planta_externa", "r": [-9.3, -8.8, -8.7, -8.2] },
+        { "t": "planta_externa", "r": [-3.3, -8.8, -2.7, -8.2] },
+        { "t": "planta_externa", "r": [2.7, -8.8, 3.3, -8.2] },
+        { "t": "planta_externa", "r": [8.7, -8.8, 9.3, -8.2] },
+        { "t": "tapete", "r": [-10.4, -5.4, -6.4, -1.4] },
+        { "t": "estar_externo", "r": [-9.6, -4.6, -7.2, -2.2], "f": "n" },
+        { "t": "luminaria", "r": [-10.5, -1.3, -10.1, -0.9] },
+        { "t": "mesa", "r": [-3.6, -3.7, 1.6, -2.7], "n": 12 },
+        { "t": "pendente", "r": [-2.5, -3.45, -2.0, -2.95], "y": 1.9 },
+        { "t": "pendente", "r": [-0.75, -3.45, -0.25, -2.95], "y": 1.9 },
+        { "t": "pendente", "r": [1.0, -3.45, 1.5, -2.95], "y": 1.9 },
+        { "t": "ilha", "r": [4.6, -5.8, 8.2, -4.9] },
+        { "t": "pendente", "r": [5.15, -5.6, 5.65, -5.1], "y": 2.0 },
+        { "t": "pendente", "r": [6.15, -5.6, 6.65, -5.1], "y": 2.0 },
+        { "t": "pendente", "r": [7.15, -5.6, 7.65, -5.1], "y": 2.0 },
+        { "t": "sofa", "r": [7.0, -1.2, 9.4, -0.3], "f": "s" },
+        { "t": "poltrona", "r": [9.9, -2.6, 10.7, -1.8], "f": "o" },
+        { "t": "mesa_centro", "r": [7.7, -2.3, 8.7, -1.7] },
+        { "t": "planta", "r": [9.9, -6.7, 10.7, -5.9] },
+        { "t": "planta", "r": [-10.7, -6.7, -9.9, -5.9] },
+        { "t": "planta", "r": [-10.7, -0.1, -9.9, 0.7] },
+        { "t": "planta", "r": [2.8, 0.0, 3.6, 0.8] }
+      ],
+      "nos": [
+        { "id": "rooftop", "nome": "Rooftop", "pos": [12.3, 2.0], "horas": ["dia", "noite"] }
+      ]
+    }
+  ]
+}

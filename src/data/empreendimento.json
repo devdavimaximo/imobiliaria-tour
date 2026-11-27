@@ -23,7 +23,8 @@
       "andares": [
         2,
         7
-      ]
+      ],
+      "andarTour": 5
     },
     {
       "id": "media",
@@ -31,7 +32,8 @@
       "andares": [
         8,
         13
-      ]
+      ],
+      "andarTour": 11
     },
     {
       "id": "alta",
@@ -39,7 +41,8 @@
       "andares": [
         14,
         19
-      ]
+      ],
+      "andarTour": 17
     }
   ],
   "diferenciais": [

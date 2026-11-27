@@ -325,7 +325,8 @@
       "opcao": "A",
       "assets": [
         "ombrelone"
-      ]
+      ],
+      "nota": "Fora de uso (M-11): o rooftop é todo coberto pela laje flutuante do coroamento (torre.json), então guarda-sol não faz sentido. O asset continua baixado e creditado."
     },
     {
       "n": 39,

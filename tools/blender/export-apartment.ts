@@ -21,7 +21,7 @@ const PORTA_H = 2.1;
 const ALT = { cadeira: 0.8, banqueta: 0.65 }; // banqueta: assento de balcão para a ilha de 0,90 m (0,76 é altura de bar)
 
 /** Luz de dia dos interiores (≈ 15 h, sol de noroeste entrando pela fachada norte). Direção que aponta PARA o sol. */
-const SOL_DIA = (() => {
+export const SOL_DIA = (() => {
   const az = (-38 * Math.PI) / 180, el = (36 * Math.PI) / 180; // az: a partir do norte, negativo = oeste
   return [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)] as [number, number, number];
 })();
@@ -79,7 +79,7 @@ type Peca =
   | { tipo: 'proc'; proc: string; r: Rect; y: number; h: number; f?: string; mat?: string; nota?: string; extra?: Record<string, unknown> };
 
 const assetsById = new Map(manifest.assets.map((a) => [a.id, a as typeof a & { bruto?: string; pendente?: string }]));
-function arquivo(id: string): string | null {
+export function arquivo(id: string): string | null {
   const a = assetsById.get(id);
   if (!a || a.pendente || !a.bruto) return null;
   const dir = join(ROOT, a.bruto);
@@ -131,7 +131,8 @@ function pecas(p: Planta): Peca[] {
         out.push(assetOu('cama_casal', m.r, 0, f, 'fit', undefined, { proc: 'cama', r: m.r, y: 0, h: 0.55, f }));
         break;
       case 'solteiro':
-        out.push(assetOu('cama_solteiro', m.r, 0, f, 'fit', undefined, { proc: 'cama', r: m.r, y: 0, h: 0.5, f }));
+        // Manta de cor por quarto (oliva no 2, terracota no 3): sem ela o quarto inteiro ficava branco e madeira.
+        out.push(assetOu('cama_solteiro', m.r, 0, f, 'fit', undefined, { proc: 'cama', r: m.r, y: 0, h: 0.5, f, mat: amb?.id === 'quarto3' ? 'almofada' : 'almofada_oliva' }));
         break;
       case 'sofa':
         if (sac) {
@@ -143,7 +144,15 @@ function pecas(p: Planta): Peca[] {
         else out.push(assetOu('sofa_linho', m.r, 0, f, 'fit', undefined, { proc: 'sofa', r: m.r, y: 0, h: 0.82, f, mat: 'linho' }));
         break;
       case 'poltrona':
-        if (sac) out.push(assetOu('espreguicadeira_teca', m.r, 0, f, 'fit', undefined, { proc: 'sofa', r: m.r, y: 0, h: 0.8, f }));
+        // Poltronas da sacada (2Q): o conjunto estar_fogo na quina, como o sofá da sacada do 3Q. Antes a espreguiçadeira
+        // era encaixada no quadrado de 0,8 m da poltrona e saía em miniatura (escala 0,4).
+        if (sac) {
+          if (!out.some((q) => q.tipo === 'asset' && q.id === 'estar_fogo')) {
+            const sx = Math.sign(m.r[0] + m.r[2]), sz = Math.sign(m.r[1] + m.r[3]);
+            const q: Rect = [Math.min(sx * (GX + 0.25), sx * (HW + torre.sacadaCanto.balanco - 0.25)), Math.min(sz * (GZ + 0.25), sz * (HD + torre.sacadaCanto.balanco - 0.25)), Math.max(sx * (GX + 0.25), sx * (HW + torre.sacadaCanto.balanco - 0.25)), Math.max(sz * (GZ + 0.25), sz * (HD + torre.sacadaCanto.balanco - 0.25))];
+            out.push(assetOu('estar_fogo', q, 0, f, 'altura', 0.78, { proc: 'sofa', r: m.r, y: 0, h: 0.8, f, mat: 'linho' }));
+          }
+        }
         else out.push(assetOu('modern_arm_chair_01', m.r, 0, f, 'real', undefined, { proc: 'sofa', r: m.r, y: 0, h: 0.8, f }));
         break;
       case 'mesa':
@@ -163,14 +172,37 @@ function pecas(p: Planta): Peca[] {
         }
         break;
       case 'tapete':
-        out.push({ tipo: 'proc', proc: 'tapete', r: m.r, y: 0, h: 0.015, mat: 'boucle' });
+        // Bouclé greige (o off-white saía branco chapado ocupando todo o pé do panorama do living).
+        out.push({ tipo: 'proc', proc: 'tapete', r: m.r, y: 0, h: 0.015, mat: 'tapete' });
         break;
       case 'planta':
         out.push(sac ? { tipo: 'asset', id: 'agave_vaso', arquivo: arquivo('agave_vaso')!, r: m.r, y: 0, f: 's', modo: 'altura', alvo: 0.95 } : { tipo: 'asset', id: 'monstera', arquivo: arquivo('monstera')!, r: m.r, y: 0, f: 's', modo: 'altura', alvo: 1.35 });
         break;
       case 'bancada': {
         out.push({ tipo: 'proc', proc: sac ? 'bancada_gourmet' : 'bancada', r: m.r, y: 0, h: 0.9, f: ladoParede(m.r) });
-        if (amb?.id === 'cozinha') out.push({ tipo: 'proc', proc: 'aereo', r: m.r, y: 1.55, h: 0.75, f: ladoParede(m.r) });
+        // Aéreo na bancada da cozinha. No 2Q a cozinha é linear dentro do living (não há ambiente "cozinha"): a bancada
+        // com cooktop é que diz que é a cozinha. Sem ilha para o styling, os utensílios vão para a própria bancada.
+        const dentro = (c: Movel) => { const [cx, cz] = centro(c.r); return cx > m.r[0] && cx < m.r[2] && cz > m.r[1] && cz < m.r[3]; };
+        const temCooktop = !sac && p.moveis.some((c) => c.t === 'cooktop' && dentro(c));
+        if (amb?.id === 'cozinha' || temCooktop) out.push({ tipo: 'proc', proc: 'aereo', r: m.r, y: 1.55, h: 0.75, f: ladoParede(m.r) });
+        if (temCooktop && amb?.id !== 'cozinha' && !p.moveis.some((c) => c.t === 'ilha')) {
+          const [x0, z0, x1, z1] = m.r, lx = x1 - x0 >= z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+          const livre = p.moveis.filter((c) => (c.t === 'cuba' || c.t === 'cooktop') && dentro(c)).map((c) => c.r);
+          // Ponta da bancada sem cuba nem cooktop: tábua e jarra ali.
+          const t0 = lx ? x0 : z0, t1 = lx ? x1 : z1;
+          const ocup = livre.map((r) => (lx ? [r[0], r[2]] : [r[1], r[3]]) as [number, number]).sort((a, b) => a[0] - b[0]);
+          const vaos: [number, number][] = [];
+          let cur = t0;
+          for (const [a, b] of ocup) { if (a - cur > 0.5) vaos.push([cur, a]); cur = Math.max(cur, b); }
+          if (t1 - cur > 0.5) vaos.push([cur, t1]);
+          // Tábua no maior vão livre, jarra no segundo (ou na outra ponta do mesmo vão, se só houver um).
+          vaos.sort((a, b) => (b[1] - b[0]) - (a[1] - a[0]));
+          const [va, vb] = vaos[0] ?? [t0, t0 + 0.6];
+          const at = (u0: number, u1: number, s: number): Rect => (lx ? [u0, cz - s, u1, cz + s] : [cx - s, u0, cx + s, u1]);
+          out.push({ tipo: 'asset', id: 'wooden_cutting_board', arquivo: arquivo('wooden_cutting_board')!, r: at(va + 0.08, va + 0.4, 0.14), y: 0.9, f: 's', modo: 'real' });
+          const jm = vaos[1] ? (vaos[1][0] + vaos[1][1]) / 2 : vb - 0.2;
+          out.push({ tipo: 'asset', id: 'jug_01', arquivo: arquivo('jug_01')!, r: at(jm - 0.1, jm + 0.1, 0.1), y: 0.9, f: 's', modo: 'real' });
+        }
         break;
       }
       case 'cuba':
@@ -216,6 +248,11 @@ function pecas(p: Planta): Peca[] {
         const [cx, cz] = centro(m.r);
         const off = { n: [0, -0.55], s: [0, 0.55], l: [-0.55, 0], o: [0.55, 0] }[lado as 'n'] as [number, number];
         out.push({ tipo: 'asset', id: 'cadeira_palhinha', arquivo: arquivo('cadeira_palhinha')!, r: [cx + off[0] - 0.24, cz + off[1] - 0.24, cx + off[0] + 0.24, cz + off[1] + 0.24], y: 0, f: lado, modo: 'altura', alvo: ALT.cadeira });
+        // Styling da mesa: livros numa ponta, vaso na outra.
+        const [x0, z0, x1, z1] = m.r, lx = x1 - x0 >= z1 - z0;
+        const ponta = (t: number, s: number): Rect => (lx ? [x0 + (x1 - x0) * t - s, cz - s, x0 + (x1 - x0) * t + s, cz + s] : [cx - s, z0 + (z1 - z0) * t - s, cx + s, z0 + (z1 - z0) * t + s]);
+        out.push({ tipo: 'asset', id: 'livros', arquivo: arquivo('livros')!, r: ponta(0.2, 0.14), y: 0.75, f: 's', modo: 'fit' });
+        out.push({ tipo: 'asset', id: 'ceramic_vase_04', arquivo: arquivo('ceramic_vase_04')!, r: ponta(0.82, 0.1), y: 0.75, f: 's', modo: 'real' });
         break;
       }
       case 'churrasqueira':
@@ -253,6 +290,13 @@ function pecas(p: Planta): Peca[] {
         const [cx, cz] = centro(r);
         out.push({ tipo: 'asset', id: 'modern_ceiling_lamp_01', arquivo: arquivo('modern_ceiling_lamp_01')!, r: [cx - 0.2, cz - 0.2, cx + 0.2, cz + 0.2], y: 0.95, f: 's', modo: 'real', cabo: true, nota: 'pendente de cabeceira (cabo até o forro)' });
       }
+    }
+    if (m.t === 'casal' || m.t === 'solteiro') {
+      // Quadro na parede da cabeceira (lado oposto a f), acima dela, centrado na cama.
+      const f = m.f ?? 's', head = flip[f]!, [x0, z0, x1, z1] = m.r, [cx, cz] = centro(m.r);
+      const w = m.t === 'casal' ? 1.1 : 0.6, h = m.t === 'casal' ? 0.6 : 0.75, e = 0.03;
+      const r: Rect = head === 'n' ? [cx - w / 2, z1 - e, cx + w / 2, z1] : head === 's' ? [cx - w / 2, z0, cx + w / 2, z0 + e] : head === 'l' ? [x1 - e, cz - w / 2, x1, cz + w / 2] : [x0, cz - w / 2, x0 + e, cz + w / 2];
+      out.push({ tipo: 'proc', proc: 'quadro', r, y: 1.2, h });
     }
     if (m.t === 'box') {
       // Toalhas dobradas na ponta livre da bancada do mesmo banho (antes ficavam soltas num canto, flutuando).
@@ -329,6 +373,10 @@ export function exportApartment(tipId: string, andar: number) {
     alturaOlho: tipologias.alturaOlho,
     portaH: PORTA_H,
     sol: SOL_DIA,
+    /** Face de baixo da laje de cima (forro da sacada, onde ficam os spots da noite). */
+    tetoSacada: y0 + M.peDireito - M.laje,
+    /** Meia largura/profundidade da torre com as sacadas (x leste, z norte): o jardim do lote fica fora disso. */
+    torreMeia: [HW + torre.sacadaCanto.balanco, HD + torre.sacadaCanto.balanco],
     ambientes: p.ambientes.map((a) => ({ id: a.id, nome: a.nome, tipo: a.tipo, rects: a.rects })),
     sacada: { poly: sac.poly, area: sac.area },
     paredes: paredes(p),

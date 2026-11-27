@@ -30,13 +30,26 @@ const LEVELS = [2048, 4096, 8192];
 const srcDir = join(ROOT, 'panos-src', set);
 const outRoot = join(ROOT, 'public', 'panos', set);
 
-const files = (await readdir(srcDir)).filter((f) => /\.(jpe?g|png)$/i.test(f) && (!only || only.includes(parse(f).name)));
+// Fontes: plano (panos-src/<set>/<no>.jpg, conjunto de teste da M-3) ou por variante (panos-src/<set>/<no>/<hora>_<faixa>.png,
+// render do Blender) → public/panos/<set>/<no>[/<hora>_<faixa>]/. Prévias de baixa resolução (*_preview), testes
+// marcados (dia_alta_d3hdri…) e arquivos .tmp ficam de fora. Áreas comuns (conjunto "comum", M-11): faixa "unica".
+const VARIANTE = /^(dia|noite)_(baixa|media|alta|unica)\.(png|jpe?g)$/i;
+const jobs = [];
+for (const d of await readdir(srcDir, { withFileTypes: true })) {
+  if (d.isFile() && /\.(jpe?g|png)$/i.test(d.name) && !d.name.includes('.tmp.')) {
+    if (!/_(preview)/.test(d.name) && !/^(planta|contato)_/.test(d.name)) jobs.push({ no: parse(d.name).name, src: join(srcDir, d.name), out: join(outRoot, parse(d.name).name) });
+  } else if (d.isDirectory()) {
+    for (const f of await readdir(join(srcDir, d.name))) {
+      if (VARIANTE.test(f)) jobs.push({ no: d.name, src: join(srcDir, d.name, f), out: join(outRoot, d.name, parse(f).name), variante: parse(f).name });
+    }
+  }
+}
+const files = jobs.filter((j) => !only || only.includes(j.no));
 if (!files.length) throw new Error(`[tiles] nada em panos-src/${set}/`);
 
-for (const f of files) {
-  const no = parse(f).name;
-  const src = join(srcDir, f);
-  const out = join(outRoot, no);
+for (const { no: noId, src, out, variante } of files) {
+  const no = variante ? `${noId}/${variante}` : noId;
+  const f = no;
   const manifest = join(out, 'tiles.json');
   if (!force && existsSync(manifest) && (await stat(manifest)).mtimeMs > (await stat(src)).mtimeMs) {
     console.info(`[tiles] ${set}/${no} em dia`);
