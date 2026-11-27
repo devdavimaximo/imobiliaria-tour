@@ -13,7 +13,11 @@ html.tour-open, html.tour-open body { overflow: hidden; }
 .tour__top { position: absolute; z-index: 110; inset: 0 0 auto; display: flex; align-items: center; gap: 12px; padding: 16px var(--gut); pointer-events: none; background: linear-gradient(rgb(10 11 13 / 0.55), transparent); }
 .tour__top > * { pointer-events: auto; }
 .tour__ctx { display: grid; line-height: 1.25; margin-right: auto; min-width: 0; text-shadow: 0 1px 8px rgb(0 0 0 / 0.4); }
-.tour__brand { font-family: var(--serif); font-size: 21px; }
+.tour__brand { display: flex; align-items: center; gap: 14px; font-family: var(--serif); font-size: 21px; }
+.tour__by { display: inline-flex; align-items: center; gap: 8px; padding-left: 14px; border-left: 1px solid var(--line); font-family: var(--sans); font-size: 13px; }
+.tour__byl { color: var(--muted); }
+.tour__by b { font-weight: 600; }
+.tour__by img { height: 22px; width: auto; max-width: 120px; object-fit: contain; filter: brightness(0) invert(0.95); }
 .tour__meta { font-size: 13px; color: var(--muted); letter-spacing: 0.02em; }
 .tour__meta b { color: var(--ink); font-weight: 600; }
 .tour__tag { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); }
@@ -124,7 +128,10 @@ html.tour-open, html.tour-open body { overflow: hidden; }
 @media (max-width: 720px) {
   .tour__tag { display: none; }
   .tour__top { padding: 12px 14px; gap: 8px; }
-  .tour__brand { font-size: 18px; }
+  .tour__brand { font-size: 18px; gap: 10px; }
+  .tour__byl, .tour__by[data-logo='0'] { display: none; }
+  .tour__by { padding-left: 10px; }
+  .tour__by img { height: 18px; max-width: 72px; }
   .tour__meta { font-size: 12px; }
   .tour__top .tour__seg--grupo { position: absolute; top: 72px; left: 14px; }
   .tour__seg--grupo button { min-height: 34px; padding: 0 12px; font-size: 12px; }

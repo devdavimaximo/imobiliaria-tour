@@ -212,6 +212,22 @@
       "Cada lead chega com unidade, andar, tipologia e ambientes vistos."
     ],
     "cta": "Quero conversar sobre o meu lançamento",
-    "assinatura": "Metup"
+    "assinatura": "Metup",
+    "whatsapp": null,
+    "mensagem": "Olá! Vi a demonstração do Edifício Mirante e quero conversar sobre o próximo lançamento da {nome}.",
+    "visitaTitulo": "O que esta visita teria entregado ao seu corretor",
+    "visitaVazia": "Escolha uma unidade no espelho de vendas ou passe pelo tour: o que você fizer aparece aqui, do jeito que chegaria ao seu time de vendas.",
+    "visitaNota": "Sem formulário longo, sem planilha: o lead já chega sabendo o que a pessoa viu."
+  },
+  "seo": {
+    "url": null,
+    "titulo": "Edifício Mirante — cada andar, uma vista",
+    "descricao": "Edifício Mirante: residencial vertical fictício. Escolha o apartamento na torre 3D e faça o tour 360° do decorado.",
+    "tituloProspect": "{nome} · Edifício Mirante, uma apresentação",
+    "descricaoProspect": "Uma demonstração preparada para a {nome}: a torre em 3D, o espelho de vendas e o tour 360° do decorado, tudo no mesmo site.",
+    "ogKicker": "Residencial vertical · demonstração",
+    "ogKickerProspect": "Uma apresentação para {nome}",
+    "ogLinha": "Torre 3D · espelho de vendas · tour 360°",
+    "ogAlt": "A torre do Edifício Mirante na luz de fim de tarde"
   }
 }

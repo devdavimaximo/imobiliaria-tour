@@ -1,7 +1,7 @@
 {
   "demo-incorporadora": {
     "nome": "Incorporadora Exemplo",
-    "logo": null,
+    "logo": "logos/demo-incorporadora.svg",
     "destaque": "#2f5d62"
   },
   "demo-construtora": {

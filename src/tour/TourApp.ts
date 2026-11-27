@@ -14,6 +14,7 @@ import { CONJUNTOS, conjunto, type Conjunto, type NoTour } from './conjuntos';
 import { writeTourState, type Faixa, type Hora, type TourState } from './link';
 import { contexto, enviarWhatsApp, frase, linkDe, listaContexto, mensagem, registrarUnidade, registrarVisto } from '../site/lead';
 import { Giroscopio } from './giroscopio';
+import { prospectAtual } from '../personalization/prospect';
 
 interface Level { width: number; cols: number; rows: number }
 type Indice = Record<string, Record<string, { levels: Level[]; previa?: boolean }>>;
@@ -28,6 +29,13 @@ const ZOOM = 40;
 const FAIXAS = empreendimento.faixasDeVista as { id: Faixa; nome: string; andares: number[]; andarTour: number }[];
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const ord = (n: number) => `${n}º`;
+/** Com ?p=: "por <logo | nome>" ao lado do empreendimento — o tour com a marca da incorporadora em volta (PLAN §2). */
+function marcaProspect(): string {
+  const p = prospectAtual();
+  if (!p.slug) return '';
+  const marca = p.logo ? `<img src="${esc(`${import.meta.env.BASE_URL}prospects/${p.logo}`)}" alt="${esc(p.nome)}" />` : `<b>${esc(p.nome)}</b>`;
+  return `<span class="tour__by" data-logo="${p.logo ? 1 : 0}"><span class="tour__byl">por</span>${marca}</span>`;
+}
 const svg = (d: string) => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const ICON = {
   play: svg('<path d="M8 5.5v13l10.5-6.5z"/>'),
@@ -103,7 +111,7 @@ export class TourApp {
     this.root.innerHTML = `
       <header class="tour__top">
         <div class="tour__ctx">
-          <span class="tour__brand">${esc(empreendimento.nome)}</span>
+          <span class="tour__brand">${esc(empreendimento.nome)}${marcaProspect()}</span>
           <span class="tour__meta" data-tour-meta></span>
         </div>
         <span class="tour__tag" data-tour-previa hidden title="Render de conferência em baixa resolução; o final entra com o lote de render">Prévia de render</span>

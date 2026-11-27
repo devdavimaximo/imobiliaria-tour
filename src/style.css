@@ -7,6 +7,8 @@
   --muted: rgb(242 239 233 / 0.62);
   --line: rgb(242 239 233 / 0.14);
   --accent: #c8a46a;
+  /* destaque no papel (quarta parede, plantas, mapa); com ?p= vem da marca do prospect, escurecida até ler */
+  --accent-paper: #75582a;
   --ok: #7fa88a;
   --res: #d3a95a;
   --sold: #8a8f98;
@@ -35,7 +37,9 @@ html.gl-ready .hero-poster { visibility: hidden; transition: visibility 0s 1s; }
 
 /* ---------- tipos ---------- */
 .kicker, .eyebrow { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; font-size: 12px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: var(--accent); }
-.kicker img { border-radius: 4px; }
+/* com ?p= o kicker do hero fica claro: a cor da marca, mesmo clareada, some no céu do pôster/3D */
+html[data-prospect] .hero .kicker { color: var(--ink); }
+.kicker img { height: 26px; width: auto; max-width: 140px; object-fit: contain; filter: brightness(0) invert(0.95); }
 .sec__title { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(34px, 4.6vw, 66px); line-height: 1.04; letter-spacing: -0.015em; text-wrap: balance; }
 .sec__lede { margin: 0; font-size: clamp(18px, 1.5vw, 21px); line-height: 1.6; color: var(--muted); max-width: 46ch; }
 .note { margin: 0; font-size: 13px; color: var(--muted); }
@@ -44,7 +48,6 @@ html.gl-ready .hero-poster { visibility: hidden; transition: visibility 0s 1s; }
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border-radius: 999px; font: 600 15px/1 var(--sans); letter-spacing: 0.01em; text-decoration: none; cursor: pointer; border: 1px solid transparent; transition: background-color 0.25s, color 0.25s, border-color 0.25s; }
 .btn--solid { background: var(--accent); color: #17130c; }
 .btn--solid:hover { filter: brightness(1.08); }
-html[data-prospect] .btn--solid { color: #fff; }
 .btn--line { border-color: rgb(242 239 233 / 0.5); color: var(--ink); background: rgb(20 22 26 / 0.2); backdrop-filter: blur(6px); }
 .btn--line:hover { border-color: var(--ink); }
 .btn--dark { background: var(--paper-ink); color: var(--paper); }
@@ -79,7 +82,7 @@ html[data-prospect] .btn--solid { color: #fff; }
 /* ---------- seções ---------- */
 .sec { position: relative; padding: clamp(88px, 12vw, 180px) 0; background: var(--bg); }
 .sec--paper { background: var(--paper); color: var(--paper-ink); --muted: rgb(27 29 33 / 0.64); --line: rgb(27 29 33 / 0.14); }
-.sec--paper .eyebrow { color: #75582a; }
+.sec--paper .eyebrow { color: var(--accent-paper); }
 .sec--deep { background: var(--deep); }
 .wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--gut); }
 .grid { display: grid; grid-template-columns: 7fr 5fr; gap: clamp(24px, 6vw, 96px); align-items: end; margin-bottom: clamp(48px, 7vw, 96px); }
@@ -253,7 +256,7 @@ html.espelho-3d .espelho__palco { background: transparent; }
 .local__addr { margin: 24px 0 36px; font-style: normal; color: var(--muted); }
 .local__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .pt { display: grid; grid-template-columns: 32px 1fr auto; gap: 12px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--line); }
-.pt__n { font-size: 13px; color: #75582a; font-variant-numeric: tabular-nums; }
+.pt__n { font-size: 13px; color: var(--accent-paper); font-variant-numeric: tabular-nums; }
 .pt__d { font-size: 14px; color: var(--muted); }
 .local__map { margin: 0; }
 .local__map svg { width: 100%; aspect-ratio: 1; background: #e3ddd2; }
@@ -262,7 +265,7 @@ html.espelho-3d .espelho__palco { background: transparent; }
 .map__park { fill: #c9d1bd; }
 .map__pin circle { fill: var(--paper-ink); }
 .map__pin text { font: 600 3.2px var(--sans); fill: var(--paper); }
-.map__home rect { fill: #75582a; }
+.map__home rect { fill: var(--accent-paper); }
 .map__halo { fill: rgb(117 88 42 / 0.18); stroke: rgb(117 88 42 / 0.5); stroke-width: 0.3; }
 
 /* 4.8 obra + ficha */
@@ -301,10 +304,23 @@ html.espelho-3d .espelho__palco { background: transparent; }
 .form__ctxdl dd, .tour-lead__dl dd { margin: 0; }
 
 /* 4.10 quarta parede */
+.pitch__para { display: flex; align-items: center; gap: 16px; margin: 0 0 40px; padding-bottom: 22px; border-bottom: 1px solid var(--line); font-size: 15px; color: var(--muted); }
+.pitch__para img { height: 40px; width: auto; max-width: 180px; object-fit: contain; }
+.pitch__para b { color: var(--paper-ink); font-weight: 600; }
+.pitch__visita { max-width: 760px; margin: 0 0 48px; padding: 22px 24px; border: 1px solid var(--line); border-left: 2px solid var(--accent-paper); }
+.pitch__vlbl { margin: 0 0 12px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent-paper); }
+.pitch__visita dl { display: grid; gap: 6px; margin: 0 0 12px; }
+.pitch__visita dl div { display: grid; grid-template-columns: 7.5em 1fr; gap: 12px; font-size: 15px; line-height: 1.45; }
+.pitch__visita dt { color: var(--muted); }
+.pitch__visita dd { margin: 0; }
+.pitch__visita p { margin: 0; font-size: 15px; color: var(--muted); }
+.pitch__fim { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
+html[data-prospect] .pitch__cta { background: var(--accent-paper); color: #fff; }
+.pitch__ass { margin: 0; }
 .pitch__title { max-width: 18ch; margin: 0 0 48px; font-family: var(--serif); font-weight: 400; font-size: clamp(38px, 5.4vw, 80px); line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance; }
 .pitch__list { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin: 0 0 48px; padding: 0; counter-reset: b; }
 .pitch__list li { padding-top: 18px; border-top: 1px solid var(--paper-ink); counter-increment: b; }
-.pitch__list li::before { content: '0' counter(b); display: block; margin-bottom: 10px; font-size: 12px; letter-spacing: 0.2em; color: #75582a; }
+.pitch__list li::before { content: '0' counter(b); display: block; margin-bottom: 10px; font-size: 12px; letter-spacing: 0.2em; color: var(--accent-paper); }
 
 /* rodapé */
 .foot { position: relative; z-index: 1; background: var(--deep); border-top: 1px solid var(--line); padding: 40px 0; }
@@ -337,6 +353,7 @@ html.espelho-3d .espelho__palco { background: transparent; }
   .lz--big .lz__img { height: auto; aspect-ratio: 4 / 3; }
   .lz:nth-child(4) { grid-column: 1 / -1; }
   .pitch__list { grid-template-columns: 1fr; }
+  .pitch__visita dl div { grid-template-columns: 1fr; gap: 0; }
 }
 @media (max-width: 560px) {
   body { font-size: 16px; }

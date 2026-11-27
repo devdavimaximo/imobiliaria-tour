@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="64" viewBox="0 0 220 64">
+  <g fill="#2f5d62">
+    <rect x="4" y="10" width="10" height="44"/>
+    <rect x="18" y="22" width="10" height="32"/>
+    <rect x="32" y="4" width="10" height="50"/>
+    <rect x="0" y="56" width="46" height="4"/>
+    <text x="58" y="34" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="21" font-weight="700" letter-spacing="3">EXEMPLO</text>
+    <text x="59" y="54" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" letter-spacing="3.6">INCORPORADORA</text>
+  </g>
+</svg>

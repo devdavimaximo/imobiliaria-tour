@@ -2,6 +2,7 @@ import emp from '../data/empreendimento.json';
 import tourData from '../data/tour.json';
 import { areaAmb, fmtM2, plantaSVG } from './plantaSvg';
 import { TIPOLOGIAS } from './tipologias';
+import { contexto, frase, itens, onContexto } from './lead';
 
 /**
  * Shell do site (M-2): preenche as seções 4.1–4.10 a partir de `empreendimento.json` (fonte única).
@@ -126,9 +127,45 @@ export function renderSections(prospectNome: string | null): void {
   fill('pitch-titulo', (el) => (el.textContent = qp.titulo));
   fill('pitch-texto', (el) => (el.textContent = qp.texto.replace('{nome}', prospectNome ?? 'sua incorporadora')));
   fill('pitch-bullets', (el) => qp.bullets.forEach((b) => el.append(h('li', '', b))));
-  fill('pitch-cta', (el) => (el.textContent = qp.cta));
+  fill('pitch-cta', (el) => {
+    el.textContent = qp.cta;
+    el.addEventListener('click', () => pitchWhatsApp(prospectNome));
+  });
+  fill('pitch-visita', (el) => {
+    const draw = () => {
+      el.replaceChildren(h('p', 'pitch__vlbl', qp.visitaTitulo));
+      const c = contexto();
+      const lista = itens(c);
+      if (!lista.length) return void el.append(h('p', '', qp.visitaVazia));
+      const dl = h('dl');
+      const f = frase(c);
+      dl.append(...[...(f ? [{ k: 'Mensagem', v: `“${f}”` }] : []), ...lista].map(({ k, v }) => {
+        const d = h('div');
+        d.append(h('dt', '', k), h('dd', '', v));
+        return d;
+      }));
+      el.append(dl, h('p', '', qp.visitaNota));
+    };
+    draw();
+    onContexto(draw);
+  });
   fill('aviso', (el) => (el.textContent = emp.aviso));
   fill('assinatura', (el) => (el.textContent = qp.assinatura));
+  fill('assinatura-pitch', (el) => (el.textContent = qp.assinatura));
+}
+
+/**
+ * CTA da quarta parede: conversa com quem assina a demonstração (não com o "plantão de vendas" fictício do contato).
+ * Leva o nome do prospect e o link desta apresentação. Sem número (`quartaParede.whatsapp` null, D4), o WhatsApp
+ * pede o contato, como no formulário.
+ */
+function pitchWhatsApp(prospectNome: string | null): void {
+  const qp = emp.quartaParede;
+  const texto = qp.mensagem.replace('{nome}', prospectNome ?? 'nossa incorporadora');
+  const q = new URLSearchParams(location.search).get('p');
+  const link = `${location.origin}${location.pathname}${q ? `?p=${encodeURIComponent(q)}` : ''}`;
+  const num = ((qp.whatsapp as string | null) ?? '').replace(/\D/g, '');
+  window.open(`https://wa.me/${num}?text=${encodeURIComponent(`${texto}\n${link}`)}`, '_blank', 'noopener');
 }
 
 /**
