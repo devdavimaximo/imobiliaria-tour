@@ -18,44 +18,100 @@ export function conjuntoDoNo(no: string): string | null {
   return tourData.conjuntos.find((c) => no in c.nos)?.id ?? null;
 }
 
+/** Índice de variantes de um conjunto de panoramas, uma busca só por sessão (o TourApp lê daqui; o aquecimento também). */
+const indices = new Map<string, Promise<Record<string, Record<string, unknown>>>>();
+export function variantesDe(panos: string): Promise<Record<string, Record<string, unknown>>> {
+  let p = indices.get(panos);
+  if (!p) {
+    p = fetch(`${import.meta.env.BASE_URL}${panos}/variantes.json`)
+      .then((r) => (r.ok ? (r.json() as Promise<Record<string, Record<string, unknown>>>) : {}))
+      .catch(() => {
+        indices.delete(panos);
+        return {};
+      });
+    indices.set(panos, p);
+  }
+  return p;
+}
+
+/** Chunk do PSV (three 0.185 próprio), importado uma vez. */
+let chunk: Promise<typeof import('./TourApp')> | null = null;
+function tourChunk(): Promise<typeof import('./TourApp')> {
+  if (!chunk) {
+    // O tour roda com o three que o PSV pede (decisão da M-3); sem isto, o segundo three avisa "Multiple instances"
+    // ao ver a marca global deixada pelo da torre. A marca só serve a esse aviso.
+    delete (window as { __THREE__?: string }).__THREE__;
+    chunk = import('./TourApp').catch((e: unknown) => {
+      chunk = null;
+      throw e;
+    });
+  }
+  return chunk;
+}
+
 /**
  * Pré-carga do tour (espelho de vendas: escolher a unidade já aquece o caminho até o panorama, para o clique em
  * "Fazer o tour" abrir em < 1 s): o chunk do PSV, o índice de variantes e o preview borrado dos nós pedidos na faixa.
  */
 const aquecidos = new Set<string>();
+/** Previews já baixados (e decodificados) pela pré-carga: o pôster do tour (src/tour/poster.ts) desenha deles na hora. */
+const imagens = new Map<string, HTMLImageElement>();
+export function imagemAquecida(url: string): HTMLImageElement | null {
+  const img = imagens.get(url);
+  return img?.complete && img.naturalWidth ? img : null;
+}
 export function prefetchTour(tour: string, nos: string[], faixa: string): void {
   const c = tourData.conjuntos.find((x) => x.id === tour);
   if (!c) return;
-  if (!aquecidos.has('chunk')) {
-    aquecidos.add('chunk');
-    delete (window as { __THREE__?: string }).__THREE__;
-    void import('./TourApp').catch(() => aquecidos.delete('chunk'));
-  }
+  void tourChunk().catch(() => undefined);
   const base = `${import.meta.env.BASE_URL}${c.panos}`;
-  void fetch(`${base}/variantes.json`)
-    .then((r) => (r.ok ? (r.json() as Promise<Record<string, Record<string, unknown>>>) : ({} as Record<string, Record<string, unknown>>)))
+  void variantesDe(c.panos)
     .then((vs) => {
       for (const no of nos) {
         const v = [`dia_${faixa}`, 'dia_media', 'dia_unica'].find((k) => vs[no]?.[k]);
         const url = v && `${base}/${no}/${v}/preview.jpg`;
         if (!url || aquecidos.has(url)) continue;
         aquecidos.add(url);
-        new Image().src = url;
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = url;
+        imagens.set(url, img);
       }
     })
     .catch(() => undefined);
+}
+
+/**
+ * Aquecimento em ocioso (M-16): depois que o hero 3D já está interativo, baixa o chunk do PSV e o índice do conjunto
+ * principal, para o primeiro clique em qualquer "tour" mostrar o preview em < 400 ms (desktop) / < 800 ms (celular)
+ * — orçamento do CLAUDE.md. Fica fora com economia de dados ligada ou rede 2G.
+ */
+export function aquecerTour(): void {
+  const con = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  if (con?.saveData || /2g/.test(con?.effectiveType ?? '')) return;
+  const go = () => {
+    const c = tourData.conjuntos[0];
+    if (c) prefetchTour(c.id, [c.inicio], 'media');
+  };
+  if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 4000 });
+  else setTimeout(go, 1500);
+}
+
+/** Intenção (mouse em cima, foco, dedo encostando): aquece o nó que o botão vai abrir, antes do clique. */
+function intencao(tour: string, no: string | null): void {
+  const c = tourData.conjuntos.find((x) => x.id === tour);
+  if (c) prefetchTour(tour, [no ?? c.inicio], 'media');
 }
 
 export function initTour(scroll: Scroll): void {
   const open = async (state: TourState, opener?: HTMLElement) => {
     if (opening || current || !disponiveis.has(state.tour)) return;
     opening = true;
+    performance.mark('tour:clique');
     document.documentElement.classList.add('tour-loading');
     try {
-      // O tour roda com o three que o PSV pede (decisão da M-3); sem isto, o segundo three avisa "Multiple instances"
-      // ao ver a marca global deixada pelo da torre. A marca só serve a esse aviso.
-      delete (window as { __THREE__?: string }).__THREE__;
-      const { TourApp } = await import('./TourApp');
+      const { TourApp } = await tourChunk();
+      performance.mark('tour:chunk');
       scroll.setPaused(true);
       dispatchEvent(new CustomEvent('mirante:tour', { detail: { open: true } }));
       current = await TourApp.open(state, () => {
@@ -83,6 +139,15 @@ export function initTour(scroll: Scroll): void {
     b.removeAttribute('aria-describedby');
     b.addEventListener('click', () => void open({ tour: id, no: b.dataset.no ?? null, yaw: null, pitch: null }, b));
   });
+  // Qualquer botão que abre o tour (os [data-tour] e os "360°" de diferenciais/lazer/plantas) aquece na intenção.
+  const quente = (e: Event) => {
+    const b = (e.target as Element | null)?.closest?.<HTMLElement>('[data-tour], [data-tour-no]');
+    if (!b) return;
+    const no = b.dataset.tourNo ?? b.dataset.no ?? null;
+    const tour = b.dataset.tour ?? b.dataset.tourSet ?? (no ? conjuntoDoNo(no) : null);
+    if (tour && disponiveis.has(tour)) intencao(tour, no);
+  };
+  for (const ev of ['pointerover', 'focusin', 'touchstart'] as const) document.addEventListener(ev, quente, { passive: true });
   document.getElementById('tour-soon')?.remove();
 
   // Plantas, diferenciais e lazer (src/site/sections.ts) pedem o tour num nó específico.

@@ -54,8 +54,16 @@ export class Renderer {
     this.resize();
   }
 
+  /** Teto de DPR baixado em runtime pelo `FpsGovernor` (null = o do tier). */
+  private dprCap: number | null = null;
+
   get dpr(): number {
-    return Math.min(window.devicePixelRatio || 1, this.preset.maxDpr);
+    return Math.min(window.devicePixelRatio || 1, this.preset.maxDpr, this.dprCap ?? Infinity);
+  }
+
+  setDprCap(cap: number): void {
+    this.dprCap = cap;
+    this.resize();
   }
 
   resize(): void {

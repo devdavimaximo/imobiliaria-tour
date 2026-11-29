@@ -136,6 +136,9 @@ html.tour-open, html.tour-open body { overflow: hidden; }
   .tour__top .tour__seg--grupo { position: absolute; top: 72px; left: 14px; }
   .tour__seg--grupo button { min-height: 34px; padding: 0 12px; font-size: 12px; }
   .tour .psv-map { margin: 76px 14px 0 0; }
+  /* Minimizar a planta: botão discreto no canto (o padrão do plugin, 34 px preto, cobria a planta) */
+  .tour .psv-map__button-close { width: 26px; top: 6px; right: 6px; border-radius: 999px; background: rgb(15 17 20 / 0.62); color: rgb(242 239 233 / 0.85); }
+  .tour .psv-map__button-close svg { width: 12px; height: 12px; }
   .tour__vista { top: auto; transform: none; right: 12px; left: 12px; bottom: 156px; display: flex; justify-content: space-between; align-items: center; }
   .tour__andar { display: flex; align-items: center; padding: 3px; border-radius: 999px; }
   .tour__lbl { display: none; }
@@ -143,7 +146,7 @@ html.tour-open, html.tour-open body { overflow: hidden; }
   .tour__andar b { font-size: 18px; }
   .tour__andar button.is-unidade::after { top: 6px; right: 4px; }
   .tour__seg--hora button { min-height: 40px; padding: 0 12px; }
-  .tour__bottom { bottom: 12px; padding: 0 12px; flex-direction: column; align-items: stretch; gap: 8px; }
+  .tour__bottom { bottom: max(12px, env(safe-area-inset-bottom)); padding: 0 12px; flex-direction: column; align-items: stretch; gap: 8px; }
   .tour__rooms { max-width: none; margin: 0; }
   .tour__room { width: 96px; }
   .tour__room img { height: 56px; }
@@ -166,3 +169,6 @@ html.tour-open, html.tour-open body { overflow: hidden; }
   .tour { animation: none; }
 }
 html.tour-loading [data-tour], html.tour-loading .go360 { cursor: progress; }
+/* Pôster do tour (src/tour/poster.ts): o preview borrado projetado, por cima do PSV até ele desenhar; sai em crossfade */
+.tour__poster { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity 0.6s ease; }
+.tour__poster.is-out { opacity: 0; }

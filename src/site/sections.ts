@@ -175,7 +175,7 @@ function pitchWhatsApp(prospectNome: string | null): void {
 function frame360(cls: string, no: string | undefined, titulo: string): HTMLElement {
   const tour = no ? tourData.conjuntos.find((c) => no in c.nos)?.id : undefined;
   if (!tour) return h('div', cls, undefined, { 'aria-hidden': 'true' });
-  const b = h('button', `${cls} go360`, undefined, { type: 'button', 'aria-label': `${titulo}: abrir no tour 360°` });
+  const b = h('button', `${cls} go360`, undefined, { type: 'button', 'aria-label': `${titulo}: abrir no tour 360°`, 'data-tour-set': tour, 'data-tour-no': no! });
   b.append(h('span', 'go360__b', '360°'));
   b.addEventListener('click', () => dispatchEvent(new CustomEvent('mirante:abrir-tour', { detail: { tour, no, opener: b } })));
   return b;

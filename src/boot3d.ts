@@ -1,5 +1,5 @@
 import { params } from './core/params';
-import { resolveQuality } from './core/Quality';
+import { FpsGovernor, governorFor, resolveQuality } from './core/Quality';
 import { Renderer } from './core/Renderer';
 import { Loop } from './core/Loop';
 import type { Scroll } from './core/Scroll';
@@ -33,6 +33,21 @@ export async function boot3d(scroll: Scroll, slug: string | null): Promise<void>
     sales?.ativo(m === 'espelho');
   };
 
+  // FPS abaixo do alvo → DPR um degrau abaixo (src/core/Quality.ts). Fora das capturas e do ?tier= forçado.
+  const g = governorFor(quality.preset.maxDpr, devicePixelRatio);
+  const governor = params.frame || params.tier ? null : new FpsGovernor(g.target, g.steps, g.start, (d) => renderer.setDprCap(d));
+  // `?perf` (ou ?debug): contadores para o `npm run perf` (quadros desenhados, draw calls do último quadro, DPR, modo).
+  const stats = { frames: 0, calls: 0, dpr: renderer.dpr, modo: '' };
+  if (params.perf) (window as { __mirante?: typeof stats }).__mirante = stats;
+  const drew = (dt: number) => {
+    governor?.sample(dt);
+    if (!params.perf) return;
+    stats.frames++;
+    stats.calls = renderer.three.info.render.drawCalls;
+    stats.dpr = renderer.dpr;
+    stats.modo = modo ?? '';
+  };
+
   const loop = new Loop(renderer.three);
   loop.add((dt, elapsed) => {
     scroll.raf(performance.now());
@@ -40,21 +55,28 @@ export async function boot3d(scroll: Scroll, slug: string | null): Promise<void>
     if (sales && secEspelho) {
       const r = secEspelho.getBoundingClientRect();
       if (r.bottom > 0 && r.top < innerHeight) {
+        if (modo !== 'espelho') governor?.reset();
         setModo('espelho');
         sales.render(renderer.three, dt);
+        drew(dt);
         return;
       }
     }
     if (heroTrack.getBoundingClientRect().bottom <= 0 && modo === 'hero') return;
+    if (modo !== 'hero') governor?.reset();
     setModo('hero');
     hero.update(params.frame ? 0 : elapsed, dt);
     renderer.three.render(scene, camera);
+    drew(dt);
   });
   // Tour aberto = PSV renderizando: a torre para (nunca dois loops de render ao mesmo tempo).
   const hold = (open: boolean) => {
     loop.held = open;
     if (open) loop.pause();
-    else loop.start();
+    else {
+      governor?.reset();
+      loop.start();
+    }
   };
   addEventListener('mirante:tour', (e) => hold((e as CustomEvent<{ open: boolean }>).detail.open));
   hold(html.classList.contains('tour-open'));

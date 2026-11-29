@@ -11,6 +11,7 @@
     "assets": "node tools/assets/assets.mjs",
     "fetch:polyhaven": "node tools/assets/fetch-polyhaven.mjs",
     "frames": "node tools/frames/frames.mjs",
+    "perf": "node tools/perf/perf.mjs",
     "tiles": "node tools/panos/tiles.mjs",
     "bake": "node tools/blender/bake.mjs",
     "poster": "node tools/frames/poster.mjs",

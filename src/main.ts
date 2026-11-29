@@ -4,7 +4,7 @@ import { applyProspect, loadProspect } from './personalization/prospect';
 import { initNav, renderSections } from './site/sections';
 import { initLeadForm } from './site/lead';
 import { initReveal } from './site/reveal';
-import { initTour } from './tour/open';
+import { aquecerTour, initTour } from './tour/open';
 import { initEspelho } from './sales/Espelho';
 
 /**
@@ -30,6 +30,8 @@ async function boot(): Promise<void> {
     delete (window as { __THREE__?: string }).__THREE__;
     return import('./boot3d')
       .then((m) => m.boot3d(scroll, prospect.slug))
+      // Hero interativo: aquece o tour em ocioso (chunk do PSV + índice), fora da conta do orçamento do hero.
+      .then(() => params.frame || aquecerTour())
       .catch((e: unknown) => console.error('[mirante] 3D falhou', e));
   };
 
@@ -47,6 +49,19 @@ async function boot(): Promise<void> {
     const evs = ['pointerdown', 'pointermove', 'wheel', 'touchstart', 'keydown', 'scroll'] as const;
     const go = () => {
       evs.forEach((e) => removeEventListener(e, go));
+      const html = document.documentElement;
+      // Tour aberto pelo deep link: o toque é no panorama; subir a torre agora (texturas do bake, init do WebGPU) só
+      // roubaria main thread e GPU do PSV (M-16, celular). Liga quando o tour fechar; até lá o Lenis segue no rAF.
+      if (html.classList.contains('tour-open') || html.classList.contains('tour-loading')) {
+        const quandoFechar = (e: Event) => {
+          if ((e as CustomEvent<{ open: boolean }>).detail.open) return;
+          removeEventListener('mirante:tour', quandoFechar);
+          cancelAnimationFrame(raf);
+          void start3d();
+        };
+        addEventListener('mirante:tour', quandoFechar);
+        return;
+      }
       cancelAnimationFrame(raf);
       void start3d();
     };

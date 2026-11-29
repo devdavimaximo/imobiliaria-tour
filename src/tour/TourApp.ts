@@ -15,6 +15,8 @@ import { writeTourState, type Faixa, type Hora, type TourState } from './link';
 import { contexto, enviarWhatsApp, frase, linkDe, listaContexto, mensagem, registrarUnidade, registrarVisto } from '../site/lead';
 import { Giroscopio } from './giroscopio';
 import { prospectAtual } from '../personalization/prospect';
+import { imagemAquecida, variantesDe } from './open';
+import { desenharPoster } from './poster';
 
 interface Level { width: number; cols: number; rows: number }
 type Indice = Record<string, Record<string, { levels: Level[]; previa?: boolean }>>;
@@ -26,6 +28,14 @@ const toDeg = (r: number) => (r * 180) / Math.PI;
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** Zoom base do tour (PSV 0–100): grande-angular sem distorção exagerada nas bordas (PLAN §5, Escala). */
 const ZOOM = 40;
+const MIN_FOV = 35;
+const MAX_FOV = 95;
+/**
+ * Maior nível de tiles (largura do equirretangular) que o tour pede: face de cubo equivalente = largura / 4, então
+ * 8192 = 2048 por face (desktop) e 4096 = 1024 (celular, toque ou ?tier=low) — orçamento do CLAUDE.md. No celular o
+ * 8192 nunca seria visto inteiro (DPR × FOV), só custaria rede e memória de textura.
+ */
+const MAX_LEVEL = matchMedia('(pointer: coarse), (max-width: 720px)').matches || params.tier === 'low' ? 4096 : 8192;
 const FAIXAS = empreendimento.faixasDeVista as { id: Faixa; nome: string; andares: number[]; andarTour: number }[];
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const ord = (n: number) => `${n}º`;
@@ -89,6 +99,7 @@ export class TourApp {
   private giro: Giroscopio | null = null;
   private toastT = 0;
   private primeiro = true;
+  private poster: HTMLCanvasElement | null = null;
 
   private constructor(
     private conj: Conjunto,
@@ -172,8 +183,7 @@ export class TourApp {
 
   private async indice(c: Conjunto): Promise<Indice> {
     if (!this.indices.has(c.panos)) {
-      const r = await fetch(`${BASE}${c.panos}/variantes.json`);
-      this.indices.set(c.panos, r.ok ? ((await r.json()) as Indice) : {});
+      this.indices.set(c.panos, (await variantesDe(c.panos)) as Indice);
     }
     return this.indices.get(c.panos)!;
   }
@@ -189,9 +199,11 @@ export class TourApp {
 
   private panorama(n: NoTour, v: string, c = this.conj) {
     const base = `${BASE}${c.panos}/${n.id}/${v}`;
+    const all = this.indices.get(c.panos)![n.id]![v]!.levels;
+    const levels = all.filter((l) => l.width <= MAX_LEVEL);
     return {
       baseUrl: `${base}/preview.jpg`,
-      levels: this.indices.get(c.panos)![n.id]![v]!.levels,
+      levels: levels.length ? levels : all.slice(0, 1),
       tileUrl: (col: number, row: number, level: number) => `${base}/${level}/${col}_${row}.jpg`,
     };
   }
@@ -203,6 +215,36 @@ export class TourApp {
       this.urls.set(k, URL.createObjectURL(new Blob([p.svg], { type: 'image/svg+xml' })));
     }
     return this.urls.get(k)!;
+  }
+
+  /**
+   * Plantas do minimapa como PNG no tamanho nativo do SVG (as coordenadas dos pontos não mudam): o MapPlugin redesenha
+   * a imagem no canvas a cada movimento, e um SVG é rasterizado de novo a cada drawImage (~0,5 s de main thread em 13 s
+   * de arraste no perfil mobile da M-16). Sem canvas/toBlob, fica o SVG.
+   */
+  private async rasterizarPlantas(c: Conjunto): Promise<void> {
+    await Promise.all(
+      c.pavimentos.map(async (p) => {
+        const k = `${c.id}/${p.id}`;
+        if (this.urls.has(k)) return;
+        const svg = URL.createObjectURL(new Blob([p.svg], { type: 'image/svg+xml' }));
+        try {
+          const img = new Image();
+          img.src = svg;
+          await img.decode();
+          const cv = document.createElement('canvas');
+          cv.width = img.naturalWidth;
+          cv.height = img.naturalHeight;
+          cv.getContext('2d')!.drawImage(img, 0, 0);
+          const png = await new Promise<Blob | null>((r) => cv.toBlob(r, 'image/png'));
+          if (!png) throw new Error('toBlob');
+          if (!this.urls.has(k)) this.urls.set(k, URL.createObjectURL(png));
+          URL.revokeObjectURL(svg);
+        } catch {
+          if (!this.urls.has(k)) this.urls.set(k, svg);
+        }
+      }),
+    );
   }
 
   private nodes(c: Conjunto): VirtualTourNode[] {
@@ -247,7 +289,8 @@ export class TourApp {
     const { conj } = this;
     document.body.appendChild(this.root);
     document.documentElement.classList.add('tour-open');
-    await this.indice(conj);
+    await Promise.all([this.indice(conj), this.rasterizarPlantas(conj)]);
+    performance.mark('tour:indice');
 
     const disponiveis = this.nodes(conj);
     if (!disponiveis.length) throw new Error(`tour ${conj.id}: nenhum panorama em ${conj.panos}`);
@@ -258,13 +301,44 @@ export class TourApp {
     const fr = conj.pavimentos.find((p) => p.id === startNo.pavimento)!.frame;
     const lado = this.mobile ? 132 : 220;
 
+    // Pôster (src/tour/poster.ts): o preview já aquecido aparece projetado na direção inicial antes do PSV subir;
+    // sem preview aquecido (deep link na carga), ele entra assim que baixar, se o PSV ainda não tiver assumido.
+    const vEl0 = this.root.querySelector('.tour__viewer') as HTMLElement;
+    const previewUrl = `${BASE}${conj.panos}/${startNo.id}/${this.variante(startNo)}/preview.jpg`;
+    const yaw0 = deg(state.yaw ?? startNo.inicial.yaw), pitch0 = deg(state.pitch ?? startNo.inicial.pitch);
+    const pintar = (img: HTMLImageElement) => {
+      if (this.poster || !this.root.isConnected || this.viewer?.state.ready) return;
+      const c = desenharPoster(img, yaw0, pitch0, deg(MAX_FOV + (ZOOM / 100) * (MIN_FOV - MAX_FOV)), innerWidth / innerHeight);
+      if (!c) return;
+      this.poster = c;
+      vEl0.after(c);
+    };
+    const quente = imagemAquecida(previewUrl);
+    if (quente) {
+      pintar(quente);
+      // Deixa o navegador pintar o pôster antes do construtor do PSV (síncrono, segura o main thread).
+      await new Promise<void>((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+      performance.mark('tour:poster'); // já pintado (rAF + tarefa seguinte), antes do construtor do PSV
+    } else {
+      const img = new Image();
+      img.src = previewUrl;
+      img.decode().then(() => {
+        pintar(img);
+        if (this.poster) requestAnimationFrame(() => setTimeout(() => performance.mark('tour:poster'), 0));
+      }, () => undefined);
+    }
+
     const viewer = new Viewer({
       container: this.root.querySelector('.tour__viewer') as HTMLElement,
-      adapter: EquirectangularTilesAdapter.withConfig({ showErrorTile: false, baseBlur: true }),
+      // baseBlur: false — o preview já sai borrado do `npm run tiles`; o blur do PSV refazia isso no main thread (≈ 100–300 ms no celular).
+      // resolution 32 (padrão 64): a esfera tem 32 × 16 segmentos = 512 grupos (um draw call cada) e o adaptador percorre
+      // 2.880 vértices a cada movimento para achar os tiles visíveis, contra 2.048 grupos / 11.904 vértices. Basta ser ≥ o
+      // maior número de colunas de tiles (16 no 8192); medido no perfil mobile da M-16.
+      adapter: EquirectangularTilesAdapter.withConfig({ showErrorTile: false, baseBlur: false, resolution: 32 }),
       navbar: false,
       defaultZoomLvl: ZOOM,
-      minFov: 35,
-      maxFov: 95,
+      minFov: MIN_FOV,
+      maxFov: MAX_FOV,
       defaultYaw: deg(state.yaw ?? startNo.inicial.yaw),
       defaultPitch: deg(state.pitch ?? startNo.inicial.pitch),
       mousewheelCtrlKey: false,
@@ -303,6 +377,10 @@ export class TourApp {
         }),
       ],
     });
+    performance.mark('tour:viewer');
+    // DPR do tour: o tile mais fino (face 1024 no celular, 2048 no desktop) dá ~1–1,5 texel por px CSS no FOV base; acima
+    // disso o PSV só gastaria GPU (DPR 3 no celular = 4× os pixels de 1,5, sem detalhe a mais). Orçamento: 30+ fps no celular.
+    (viewer.renderer as unknown as { renderer: { setPixelRatio(r: number): void } }).renderer.setPixelRatio(Math.min(devicePixelRatio || 1, MAX_LEVEL <= 4096 ? 1.5 : 2));
     this.viewer = viewer;
     this.tour = viewer.getPlugin(VirtualTourPlugin) as VirtualTourPlugin;
     this.map = viewer.getPlugin(MapPlugin) as MapPlugin;
@@ -366,9 +444,21 @@ export class TourApp {
     };
     addEventListener('keydown', key);
     this.offs.push(() => removeEventListener('keydown', key));
+    // Recarregar logo depois de arrastar: grava a direção pendente antes de sair (o deep link é debounced).
+    const flush = () => this.raf && (clearTimeout(this.raf), (this.raf = 0), this.writeUrl());
+    addEventListener('pagehide', flush);
+    this.offs.push(() => removeEventListener('pagehide', flush));
     (this.root.querySelector('.tour__close') as HTMLElement).focus({ preventScroll: true });
 
     await new Promise<void>((res) => viewer.addEventListener('ready', () => res(), { once: true }));
+    performance.mark('tour:ready');
+    // O PSV desenha o mesmo preview por baixo no próximo quadro: o pôster sai em crossfade (sem transição com reduced-motion).
+    const p = this.poster;
+    if (p) {
+      requestAnimationFrame(() => p.classList.add('is-out'));
+      setTimeout(() => p.remove(), reduced() ? 0 : 700);
+      this.poster = null;
+    }
     document.documentElement.dataset.tourReady = '';
     if (params.frame) {
       // Captura (npm run frames): abre o primeiro hotspot do nó e espera os tiles em alta.
@@ -459,7 +549,7 @@ export class TourApp {
   private async setConjunto(id: string): Promise<void> {
     const c = conjunto(id);
     if (!c || !this.tour) return;
-    await this.indice(c);
+    await Promise.all([this.indice(c), this.rasterizarPlantas(c)]);
     const nodes = this.nodes(c);
     if (!nodes.length) return;
     if (c.grupo === 'apartamento') this.aptoId = c.id;
@@ -485,7 +575,7 @@ export class TourApp {
       .filter((n) => this.variante(n))
       .map(
         (n) => `<button type="button" class="tour__room" data-node="${n.id}" aria-current="${n.id === this.nodeId}">
-          <img src="${BASE}${this.conj.panos}/${n.id}/${this.variante(n)}/thumb.jpg" alt="" width="160" height="90" loading="lazy">
+          <img src="${BASE}${this.conj.panos}/${n.id}/${this.variante(n)}/thumb.jpg" alt="" width="160" height="90" loading="lazy" fetchpriority="low" decoding="async">
           <span>${esc(n.nome)}</span></button>`,
       )
       .join('');
@@ -494,7 +584,7 @@ export class TourApp {
       b.addEventListener('click', () => {
         const n = this.no(b.dataset.node);
         if (!n || n.id === this.nodeId) return;
-        void this.tour?.setCurrentNode(n.id, { effect: 'fade', speed: reduced() ? 400 : 700, rotation: false, showLoader: false, rotateTo: { yaw: deg(n.inicial.yaw), pitch: deg(n.inicial.pitch) }, zoomTo: ZOOM });
+        void this.tour?.setCurrentNode(n.id, { effect: 'fade', speed: reduced() ? 400 : 700, rotation: false, showLoader: false, rotateTo: { yaw: deg(n.inicial.yaw), pitch: deg(n.inicial.pitch) }, zoomTo: reduced() ? (this.viewer?.getZoomLevel() ?? ZOOM) : ZOOM }); // reduced-motion: sem zoom na troca (regra de ouro 8)
       }),
     );
   }
@@ -690,7 +780,7 @@ export class TourApp {
       const de = rm ? ini.yaw : ini.yaw - p.giro / 2;
       const fx = p.contraste ? this.faixaContraste(faixaBase) : faixaBase;
       if (n.id !== this.nodeId) {
-        await this.tour.setCurrentNode(n.id, { effect: 'fade', speed: rm ? 500 : 1100, rotation: false, showLoader: false, rotateTo: { yaw: deg(de), pitch: deg(ini.pitch) }, zoomTo: ZOOM });
+        await this.tour.setCurrentNode(n.id, { effect: 'fade', speed: rm ? 500 : 1100, rotation: false, showLoader: false, rotateTo: { yaw: deg(de), pitch: deg(ini.pitch) }, zoomTo: rm ? (this.viewer?.getZoomLevel() ?? ZOOM) : ZOOM });
         if (!vivo()) return;
         if (fx !== this.faixa) this.setVariante(fx, this.hora);
       } else if (fx !== this.faixa) {
@@ -783,18 +873,22 @@ export class TourApp {
     });
   }
 
+  /**
+   * Deep link (regra de ouro 3) gravado 300 ms depois do último movimento: um replaceState por quadro custava ~0,9 s de
+   * main thread a cada 25 s de arraste no celular (M-16) e o Chrome ainda limita a frequência. Compartilhar grava na hora.
+   */
   private queueUrl(): void {
-    if (this.raf) return;
-    this.raf = requestAnimationFrame(() => {
+    clearTimeout(this.raf);
+    this.raf = window.setTimeout(() => {
       this.raf = 0;
       this.writeUrl();
-    });
+    }, 300);
   }
 
   /** dispose() de tudo (regra de ouro 9). */
   close(): void {
     if (!this.viewer) return;
-    cancelAnimationFrame(this.raf);
+    clearTimeout(this.raf);
     clearTimeout(this.toastT);
     this.guia = 0;
     this.giro?.dispose();
