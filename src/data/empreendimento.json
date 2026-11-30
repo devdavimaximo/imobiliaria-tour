@@ -191,6 +191,15 @@
       }
     }
   ],
+  "tourCapa": {
+    "conjunto": "3q",
+    "tour": "sacada",
+    "capa": {
+      "yaw": -62,
+      "pitch": -9,
+      "fov": 94
+    }
+  },
   "localizacao": {
     "nota": "Mapa ilustrativo. Distâncias fictícias.",
     "pontos": [

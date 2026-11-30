@@ -59,6 +59,20 @@ export function renderSections(prospectNome: string | null): void {
     });
   });
 
+  // Seção do tour (§4.4): a mesma sacada nas três faixas de vista, em crossfade lento (CSS), com o andar em HTML.
+  // Imagens de `npm run capas` (tourCapa no JSON); o botão é um [data-tour] comum, que src/tour/open.ts habilita.
+  fill('tour-capa', (el) => {
+    const tc = emp.tourCapa;
+    const faixas = emp.faixasDeVista;
+    // Sem animação (reduced-motion), fica a última faixa (a vista alta).
+    faixas.forEach((f, i) => {
+      const v = h('span', `tourintro__vista${i === faixas.length - 1 ? ' is-base' : ''}`, undefined, { 'aria-hidden': 'true' });
+      v.style.setProperty('--i', String(i));
+      v.append(capaImg(`tour-${tc.tour}-${f.id}`, 1600, '(max-width: 980px) 92vw, 52vw'), h('span', 'tourintro__andar', `Andar ${f.andarTour} · ${f.nome.toLowerCase()}`));
+      el.insertBefore(v, el.querySelector('.tourintro__badge'));
+    });
+  });
+
   fill('tipologias', (el) => TIPOLOGIAS.forEach((t) => el.append(plantaCard(t))));
 
   fill('lazer', (el) => {

@@ -29,9 +29,15 @@ const tour = await json('src/data/tour.json');
 const OUT = join(ROOT, 'public', 'capas');
 await mkdir(OUT, { recursive: true });
 
+// Seção do tour (§4.4, "na sacada, troque o andar e veja a vista mudar"): o mesmo nó em cada faixa de vista, de dia.
+// Uma imagem por faixa de `faixasDeVista`; faixa sem render fica de fora (sem cair noutra, senão repete a vista).
+const tc = emp.tourCapa;
+const tourItens = tc ? emp.faixasDeVista.map((f) => ({ id: `${tc.tour}-${f.id}`, tour: tc.tour, conjunto: tc.conjunto, estrita: true, capa: { ...tc.capa, variante: `dia_${f.id}` } })) : [];
+
 const GRUPOS = {
   diferencial: { itens: emp.diferenciais, w: 1000, h: 1000, fov: 78 },
   lazer: { itens: emp.lazer, w: 1440, h: 900, fov: 84 },
+  tour: { itens: tourItens, w: 1600, h: 1000, fov: 84 },
 };
 const rad = (g) => (g * Math.PI) / 180;
 
@@ -88,7 +94,7 @@ for (const [grupo, g] of Object.entries(GRUPOS)) {
   for (const item of g.itens) {
     if (only && !only.includes(item.id)) continue;
     const no = item.tour;
-    const conj = tour.conjuntos.find((c) => no in c.nos);
+    const conj = tour.conjuntos.find((c) => (item.conjunto ? c.id === item.conjunto : true) && no in c.nos);
     if (!conj) {
       console.warn(`[capas] ${grupo}-${item.id}: nó "${no}" não está em nenhum conjunto do tour.json, sem capa`);
       continue;
@@ -96,7 +102,7 @@ for (const [grupo, g] of Object.entries(GRUPOS)) {
     const base = join(ROOT, 'public', conj.panos, no);
     const variantes = JSON.parse(await readFile(join(ROOT, 'public', conj.panos, 'variantes.json'), 'utf8'))[no] ?? {};
     const pedida = item.capa?.variante;
-    const v = [pedida, 'dia_media', 'dia_unica', ...Object.keys(variantes).filter((k) => k.startsWith('dia_'))].find((k) => k && variantes[k]);
+    const v = item.estrita ? (variantes[pedida] ? pedida : null) : [pedida, 'dia_media', 'dia_unica', ...Object.keys(variantes).filter((k) => k.startsWith('dia_'))].find((k) => k && variantes[k]);
     if (!v || !existsSync(join(base, v, 'tiles.json'))) {
       console.warn(`[capas] ${grupo}-${item.id}: sem tiles em ${conj.panos}/${no}, sem capa`);
       continue;
