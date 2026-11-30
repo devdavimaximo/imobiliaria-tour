@@ -314,6 +314,7 @@ html.espelho-3d .espelho__palco { background: transparent; }
 .pitch__visita dt { color: var(--muted); }
 .pitch__visita dd { margin: 0; }
 .pitch__visita p { margin: 0; font-size: 15px; color: var(--muted); }
+.pitch__painel { margin-top: -32px; border-left-color: var(--paper-ink); }
 .pitch__fim { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
 html[data-prospect] .pitch__cta { background: var(--accent-paper); color: #fff; }
 .pitch__ass { margin: 0; }

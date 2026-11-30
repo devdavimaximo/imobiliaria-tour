@@ -3,6 +3,8 @@ import tourData from '../data/tour.json';
 import { areaAmb, fmtM2, plantaSVG } from './plantaSvg';
 import { TIPOLOGIAS } from './tipologias';
 import { contexto, frase, itens, onContexto } from './lead';
+import { initPainel } from './painel';
+import { track } from '../core/analytics';
 
 /**
  * Shell do site (M-2): preenche as seções 4.1–4.10 a partir de `empreendimento.json` (fonte única).
@@ -149,6 +151,7 @@ export function renderSections(prospectNome: string | null): void {
     draw();
     onContexto(draw);
   });
+  fill('pitch-painel', initPainel);
   fill('aviso', (el) => (el.textContent = emp.aviso));
   fill('assinatura', (el) => (el.textContent = qp.assinatura));
   fill('assinatura-pitch', (el) => (el.textContent = qp.assinatura));
@@ -161,6 +164,8 @@ export function renderSections(prospectNome: string | null): void {
  */
 function pitchWhatsApp(prospectNome: string | null): void {
   const qp = emp.quartaParede;
+  // O evento que mais interessa a quem assina: o prospect clicou para conversar.
+  track('pitch_cta', { prospect: prospectNome });
   const texto = qp.mensagem.replace('{nome}', prospectNome ?? 'nossa incorporadora');
   const q = new URLSearchParams(location.search).get('p');
   const link = `${location.origin}${location.pathname}${q ? `?p=${encodeURIComponent(q)}` : ''}`;

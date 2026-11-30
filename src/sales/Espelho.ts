@@ -1,4 +1,5 @@
 import type { Scroll } from '../core/Scroll';
+import { track } from '../core/analytics';
 import { params } from '../core/params';
 import tourData from '../data/tour.json';
 import { fmtM2, plantaFrame, plantaSVG, rot, sacadaQuina, type Planta } from '../site/plantaSvg';
@@ -314,6 +315,22 @@ export function initEspelho(scroll: Scroll): void {
   if (uIni) espelho.set({ andar: uIni.andar, unidade: uIni.id });
   else if (ANDARES.includes(aIni)) espelho.set({ andar: aIni });
   restaurando = false;
+
+  // ------------------------------------------------------------------ analytics (PLAN §8)
+  // Depois da restauração do deep link: só o que a pessoa faz conta (o estado que veio na URL não é um clique).
+  // Cópia: o store muda o próprio objeto de estado.
+  let prev: EspelhoState = { ...espelho.get(), filtros: { ...espelho.get().filtros } };
+  espelho.subscribe((st) => {
+    const p0 = prev;
+    prev = { ...st, filtros: { ...st.filtros } };
+    if (st.unidade && st.unidade !== p0.unidade) {
+      const u = unidade(st.unidade)!;
+      track('unidade_aberta', { unidade: u.id, andar: u.andar, final: u.final, tipologia: u.tipologia.id, faixa: u.faixa.id, status: u.status });
+    } else if (st.andar !== null && st.andar !== p0.andar && !st.unidade) track('andar_escolhido', { andar: st.andar, faixa: faixaDoAndar(st.andar).id });
+    for (const k of Object.keys(st.filtros) as (keyof Filtros)[]) {
+      if (st.filtros[k] !== p0.filtros[k]) track('filtro', { campo: k, valor: st.filtros[k] === null ? 'todas' : String(st.filtros[k]) });
+    }
+  });
   const foco = !q.has('tour') && (uIni || ANDARES.includes(aIni) || params.frame === 'F2');
   if (foco) {
     // Com unidade, enquadra palco + planta + painel (a barra de filtros fica logo acima); só andar, a barra também.

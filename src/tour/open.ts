@@ -1,4 +1,5 @@
 import type { Scroll } from '../core/Scroll';
+import { track } from '../core/analytics';
 import tourData from '../data/tour.json';
 import { readTourState, type TourState } from './link';
 
@@ -108,6 +109,8 @@ export function initTour(scroll: Scroll): void {
     if (opening || current || !disponiveis.has(state.tour)) return;
     opening = true;
     performance.mark('tour:clique');
+    // De onde veio: unidade do espelho, um botão do site, ou o deep link na carga.
+    track('tour_aberto', { conjunto: state.tour, no: state.no, unidade: state.unidade, origem: state.unidade ? 'espelho' : opener ? 'site' : 'link' });
     document.documentElement.classList.add('tour-loading');
     try {
       const { TourApp } = await tourChunk();

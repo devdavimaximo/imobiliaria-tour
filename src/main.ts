@@ -1,3 +1,4 @@
+import { initAnalytics } from './core/analytics';
 import { params } from './core/params';
 import { Scroll } from './core/Scroll';
 import { applyProspect, loadProspect } from './personalization/prospect';
@@ -15,6 +16,7 @@ import { initEspelho } from './sales/Espelho';
 async function boot(): Promise<void> {
   const prospect = await loadProspect();
   applyProspect(prospect);
+  initAnalytics(prospect.slug);
   renderSections(prospect.slug ? prospect.nome : null);
   initNav();
   initLeadForm();

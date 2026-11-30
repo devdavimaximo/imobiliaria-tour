@@ -217,7 +217,15 @@
     "mensagem": "Olá! Vi a demonstração do Edifício Mirante e quero conversar sobre o próximo lançamento da {nome}.",
     "visitaTitulo": "O que esta visita teria entregado ao seu corretor",
     "visitaVazia": "Escolha uma unidade no espelho de vendas ou passe pelo tour: o que você fizer aparece aqui, do jeito que chegaria ao seu time de vendas.",
-    "visitaNota": "Sem formulário longo, sem planilha: o lead já chega sabendo o que a pessoa viu."
+    "visitaNota": "Sem formulário longo, sem planilha: o lead já chega sabendo o que a pessoa viu.",
+    "painelTitulo": "O que o painel de vendas registrou nesta visita",
+    "painelNota": "No seu lançamento, isto somado de todos os visitantes: quais unidades, andares e ambientes prendem o comprador, antes de qualquer visita ao stand."
+  },
+  "analytics": {
+    "provedor": null,
+    "dominio": null,
+    "script": null,
+    "websiteId": null
   },
   "seo": {
     "url": null,

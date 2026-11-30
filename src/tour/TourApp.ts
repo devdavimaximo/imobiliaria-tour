@@ -10,6 +10,7 @@ import '@photo-sphere-viewer/virtual-tour-plugin/index.css';
 import './tour.css';
 import empreendimento from '../data/empreendimento.json';
 import { params } from '../core/params';
+import { TempoNo, track } from '../core/analytics';
 import { CONJUNTOS, conjunto, type Conjunto, type NoTour } from './conjuntos';
 import { writeTourState, type Faixa, type Hora, type TourState } from './link';
 import { contexto, enviarWhatsApp, frase, linkDe, listaContexto, mensagem, registrarUnidade, registrarVisto } from '../site/lead';
@@ -100,6 +101,8 @@ export class TourApp {
   private toastT = 0;
   private primeiro = true;
   private poster: HTMLCanvasElement | null = null;
+  /** Tempo por nó e variante (analytics, PLAN §8). */
+  private tempo = new TempoNo();
 
   private constructor(
     private conj: Conjunto,
@@ -497,11 +500,16 @@ export class TourApp {
     const v = this.variante(no);
     const apto = this.conj.grupo === 'apartamento';
     registrarVisto(this.conj.nome, this.rotulo(no, v), this.conj.tipologia?.id ?? null, apto && no.faixas ? this.faixa : null);
+    this.tempo.entrar(this.tempoProps(no, v));
     // Assenta o avanço da transição: volta à grande-angular base devagar (no modo guiado, quem anima é o roteiro).
     if (!first && !this.trocandoVariante && !this.guia && this.viewer && !reduced()) void this.viewer.animate({ zoom: ZOOM, speed: 1400 });
     this.trocandoVariante = false;
     this.renderUi();
     this.queueUrl();
+  }
+
+  private tempoProps(n: NoTour, v: string | null) {
+    return { conjunto: this.conj.id, no: n.id, nome: n.nome, grupo: this.conj.nome, variante: v, unidade: this.unidade, guiado: !!this.guia };
   }
 
   /** "Sacada (andar 17, noite)": o que o lead leva dos ambientes visitados. */
@@ -528,6 +536,7 @@ export class TourApp {
 
   private setVariante(faixa: Faixa, hora: Hora): void {
     if (faixa === this.faixa && hora === this.hora) return;
+    track('vista_trocada', { conjunto: this.conj.id, no: this.nodeId, faixa, hora, deFaixa: this.faixa, deHora: this.hora, guiado: !!this.guia });
     const antes = new Map(this.conj.nos.map((n) => [n.id, this.variante(n)]));
     this.faixa = faixa;
     this.hora = hora;
@@ -542,6 +551,8 @@ export class TourApp {
       this.trocandoVariante = true;
       this.tour?.updateNode({ id: atual.id, panorama: this.panorama(atual, v), thumbnail: `${BASE}${this.conj.panos}/${atual.id}/${v}/thumb.jpg` });
     } else this.renderUi();
+    // O tempo passa a contar na variante nova (se o PSV avisar a troca de nó de novo, o trecho de 0 s é descartado).
+    this.tempo.entrar(this.tempoProps(atual, v));
     this.renderRooms();
     this.queueUrl();
   }
@@ -677,7 +688,7 @@ export class TourApp {
     }
     const c = this.leadCtx();
     const tel = String(new FormData(form).get('tel') ?? '').trim();
-    enviarWhatsApp(mensagem(c, { nome, tel, link: linkDe(c, this.estado().toString()) }));
+    enviarWhatsApp(mensagem(c, { nome, tel, link: linkDe(c, this.estado().toString()) }), { origem: 'tour', via: this.conj.id }, c);
     st.textContent = `Abrindo o WhatsApp… ${frase(c)}`;
   }
 
@@ -686,6 +697,7 @@ export class TourApp {
   /** Deep link do nó e da direção atual (regra de ouro 3), sem os parâmetros de dev. */
   private async compartilhar(): Promise<void> {
     this.writeUrl();
+    track('ambiente_compartilhado', { conjunto: this.conj.id, no: this.nodeId });
     const q = new URLSearchParams(location.search);
     for (const k of ['frame', 'tier', 'debug']) q.delete(k);
     const url = `${location.origin}${location.pathname}?${q}`;
@@ -733,6 +745,7 @@ export class TourApp {
       return;
     }
     this.giro = g;
+    track('giroscopio', { conjunto: this.conj.id });
     b.setAttribute('aria-pressed', 'true');
     this.toast('Mova o celular para olhar. Arrastar continua valendo.');
   }
@@ -769,6 +782,7 @@ export class TourApp {
     const vivo = () => this.guia === tk && !!this.viewer;
     const rm = reduced();
     const faixaBase = this.faixa;
+    track('tour_guiado', { conjunto: this.conj.id, passos: passos.length });
     this.setGuiaUi(true);
     const leg = this.root.querySelector('[data-tour-legenda]') as HTMLElement;
     const bar = leg.querySelector('i') as HTMLElement;
@@ -812,6 +826,7 @@ export class TourApp {
     // Fim: volta para a faixa de partida (na planta da unidade) e oferece o atendimento.
     if (this.faixa !== faixaBase) this.setVariante(faixaBase, this.hora);
     this.pararGuia();
+    track('tour_guiado_fim', { conjunto: this.conj.id });
     this.toast(this.conj.tipologia ? 'Fim do tour guiado. Gostou? “Quero este apartamento” manda tudo o que você viu.' : 'Fim do tour guiado.', 4800);
   }
 
@@ -894,6 +909,7 @@ export class TourApp {
     this.giro?.dispose();
     this.giro = null;
     this.offs.forEach((f) => f());
+    this.tempo.dispose();
     // Fechar no meio de um crossfade: o destroy() do PSV não cancela a animação da transição, e o próximo quadro dela
     // lia uma malha já descartada (erro no console). Cancela antes.
     (this.viewer.state as unknown as { transitionAnimation?: { cancel?: () => void } | null }).transitionAnimation?.cancel?.();

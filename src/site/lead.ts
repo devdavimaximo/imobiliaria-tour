@@ -1,3 +1,4 @@
+import { track } from '../core/analytics';
 import emp from '../data/empreendimento.json';
 import { espelho } from '../sales/store';
 import { FAIXAS, unidade as unidadeDe } from '../sales/unidades';
@@ -149,8 +150,19 @@ export function mensagem(c: Contexto, dados: { nome: string; tel?: string; texto
   return linhas.join('\n');
 }
 
-/** Abre o WhatsApp com a mensagem. Sem número definido (`contato.whatsapp` null), o WhatsApp pede o contato. */
-export function enviarWhatsApp(texto: string): string {
+/**
+ * Abre o WhatsApp com a mensagem. Sem número definido (`contato.whatsapp` null), o WhatsApp pede o contato.
+ * `origem` = de onde saiu o lead (formulário de contato ou do tour; `via` = o que trouxe a pessoa ao formulário).
+ */
+export function enviarWhatsApp(texto: string, origem: { origem: string; via?: string | null }, c: Contexto): string {
+  track('lead_enviado', {
+    origem: origem.origem,
+    via: origem.via,
+    unidade: c.unidade,
+    tipologia: c.tipologia,
+    faixa: c.faixa,
+    ambientes: c.vistos.length,
+  });
   const num = ((emp.contato.whatsapp as string | null) ?? '').replace(/\D/g, '');
   const url = `https://wa.me/${num}?text=${encodeURIComponent(texto)}`;
   window.open(url, '_blank', 'noopener');
@@ -190,6 +202,8 @@ export function initLeadForm(): void {
   const sel = form.querySelector<HTMLSelectElement>('[name="tipologia"]')!;
   const nomeEl = form.querySelector<HTMLInputElement>('[name="nome"]')!;
   let selManual = false;
+  /** O que trouxe a pessoa ao formulário (painel da unidade no espelho), para o analytics. */
+  let via: string | null = null;
   sel.addEventListener('change', () => (selManual = true));
 
   const render = () => {
@@ -219,6 +233,7 @@ export function initLeadForm(): void {
   addEventListener('mirante:lead', (e) => {
     const d = (e as CustomEvent<{ origem?: string; unidade?: string | null }>).detail ?? {};
     if (d.unidade) registrarUnidade(d.unidade);
+    via = d.origem ?? null;
     selManual = false;
     render();
     status.textContent = d.origem === 'espelho' ? 'A unidade que você escolheu já vai na mensagem. Falta só o seu nome.' : 'O que você viu já vai na mensagem. Falta só o seu nome.';
@@ -237,7 +252,7 @@ export function initLeadForm(): void {
     }
     const c = contexto({ tipologia: String(data.get('tipologia') ?? '') || null });
     if (!data.get('tipologia')) c.tipologia = c.unidade ? c.tipologia : null;
-    enviarWhatsApp(mensagem(c, { nome, tel: String(data.get('tel') ?? '').trim(), texto: String(data.get('msg') ?? '').trim() }));
+    enviarWhatsApp(mensagem(c, { nome, tel: String(data.get('tel') ?? '').trim(), texto: String(data.get('msg') ?? '').trim() }), { origem: 'contato', via }, c);
     status.textContent = 'Abrindo o WhatsApp…';
   });
 }
