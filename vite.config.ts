@@ -48,7 +48,7 @@ async function prospects(): Promise<Map<string, { slug: string; nome: string; lo
 const siteUrl = (seo: Seo): string => (process.env.SITE_URL ?? seo.url ?? '').replace(/\/$/, '');
 
 /**
- * Imagem OG 1200×630: o pôster do hero (a torre fica à direita) + degradê escuro à esquerda com o texto em SVG
+ * Imagem OG 1200×630: a foto do hero (`assets/hero/`, a torre fica à direita) + degradê escuro à esquerda com o texto em SVG
  * (e o logo do prospect, se houver). Fio de destaque na cor da marca do prospect, clareada para ler no escuro.
  */
 async function ogImage(seo: Seo, kicker: string[], logo: string | null, destaque: string): Promise<Buffer> {
@@ -83,8 +83,8 @@ async function ogImage(seo: Seo, kicker: string[], logo: string | null, destaque
       .toBuffer();
     layers.push({ input: mono, top: fio - 30 - height, left: 72 });
   }
-  return sharp(resolve(root, 'public/hero/poster.webp'))
-    .resize(W, H, { fit: 'cover', position: 'right' })
+  return sharp(resolve(root, 'assets/hero/torre-entardecer.png'))
+    .resize(W, H, { fit: 'cover', position: 'centre' })
     .composite(layers)
     .jpeg({ quality: 84, mozjpeg: true })
     .toBuffer();
@@ -179,6 +179,6 @@ export default defineConfig({
     // O pré-bundle do dev não passa pelos plugins do Vite: mesmo resolvedor aqui.
     rolldownOptions: { plugins: [{ name: 'mirante-three-split-deps', resolveId: (id: string, importer?: string) => resolveThree(id, importer) }] },
   },
-  // Chunk 3D com a torre (three/webgpu + luzes/sombras/PMREM) ≈ 1,2 MB (330 kB gzip); dentro do orçamento de 6/3 MB até o hero.
+  // Chunk 3D com a torre (three/webgpu + luzes/sombras/PMREM) ≈ 1,2 MB (330 kB gzip); dentro do orçamento de 6/3 MB (baixa só perto do espelho).
   build: { target: 'es2022', chunkSizeWarningLimit: 1300 },
 });

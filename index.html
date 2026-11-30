@@ -44,15 +44,17 @@
       </nav>
     </header>
 
-    <!-- Pôster da torre (LCP): mesmo enquadramento do 3D; o canvas entra por cima quando a torre desenha. -->
-    <picture class="hero-poster" aria-hidden="true">
-      <source media="(max-aspect-ratio: 11/10)" srcset="/hero/poster_m.webp" />
-      <img src="/hero/poster.webp" alt="" fetchpriority="high" decoding="async" />
-    </picture>
-
     <main id="site">
       <div class="hero-track" id="hero-track">
-      <!-- 4.1 Hero: torre 3D atrás; o trilho (hero + subida) dá ~150 vh de scroll para a câmera chegar ao rooftop -->
+      <!-- Foto da torre (LCP, `npm run poster`): fixa na tela e recortada pelo trilho, a seção seguinte sobe por cima dela. -->
+      <picture class="hero-photo">
+        <source media="(max-aspect-ratio: 11/10)" type="image/avif" srcset="/hero/hero-m.avif" />
+        <source media="(max-aspect-ratio: 11/10)" type="image/webp" srcset="/hero/hero-m.webp" />
+        <source type="image/avif" srcset="/hero/hero-960.avif 960w, /hero/hero.avif 1672w" sizes="max(100vw, 178svh)" />
+        <source type="image/webp" srcset="/hero/hero-960.webp 960w, /hero/hero.webp 1672w" sizes="max(100vw, 178svh)" />
+        <img src="/hero/hero.webp" width="1672" height="941" alt="O Edifício Mirante ao entardecer, visto da rua" fetchpriority="high" decoding="async" />
+      </picture>
+      <!-- 4.1 Hero: foto parada; o 3D da torre fica no espelho de vendas -->
       <section class="hero" id="hero" data-section="hero">
         <div class="hero__copy">
           <p class="kicker" data-prospect-none>Lançamento · Vale Claro, RS</p>
@@ -69,9 +71,6 @@
         </div>
         <dl class="hero__facts" data-render="hero-facts"></dl>
       </section>
-      <div class="hero-climb">
-        <p class="hero-climb__note"><span class="kicker">Rooftop</span>No topo da torre, a piscina com borda de vidro olha a cidade inteira.</p>
-      </div>
       </div>
 
       <div id="conteudo"></div>

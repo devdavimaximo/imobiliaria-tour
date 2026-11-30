@@ -1,1 +1,1 @@
-{"tile":512,"width":2048,"levels":[{"width":2048,"cols":4,"rows":2}],"previa":true}
+{"tile":512,"width":8192,"levels":[{"width":2048,"cols":4,"rows":2},{"width":4096,"cols":8,"rows":4},{"width":8192,"cols":16,"rows":8}]}

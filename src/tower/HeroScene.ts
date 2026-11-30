@@ -1,10 +1,10 @@
 import {
-  BoxGeometry, Color, DirectionalLight, Fog, HemisphereLight, InstancedMesh, MathUtils, Matrix4, Mesh, MeshStandardMaterial, PerspectiveCamera,
+  BoxGeometry, Color, DirectionalLight, Fog, HemisphereLight, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, PerspectiveCamera,
   PlaneGeometry, Quaternion, Scene, Vector3,
 } from 'three/webgpu';
 import type { Material, Object3D } from 'three/webgpu';
 import { color, mix, screenUV, smoothstep } from 'three/tsl';
-import { HERO_CAM, ROOF, TOP, entornoBoxes, type EntornoMat } from './geometry';
+import { TOP, entornoBoxes, type EntornoMat } from './geometry';
 import { ALBEDO, LIGHT, SUN_DIR } from './light';
 import { TowerBuilder, realtimeMaterials } from './TowerBuilder';
 import { bakeIsValid, loadBaked, type BakedSet } from './BakedMaterials';
@@ -13,7 +13,8 @@ import { bakeIsValid, loadBaked, type BakedSet } from './BakedMaterials';
  * Cena do hero (F1): torre com luz assada de fim de tarde (npm run bake) + entorno discreto + céu.
  * As quadras do entorno usam luz em tempo real (hemisfério + sol na mesma direção do bake, sem sombra), o chão
  * usa o bake (sombras da torre e das quadras). Sem bake válido, cai na luz provisória da M-4 com shadow map.
- * Scroll do hero (0..1, ~150 vh): a câmera sai da rua e sobe pela fachada até o rooftop.
+ * Desde a troca do hero por foto (2026-11-30), o site só desenha esta cena no espelho de vendas (modo maquete, sem
+ * céu nem entorno). O chão assado continua necessário (vira o tampo da maquete); o modo 'hero' fica sem uso no site.
  */
 export class HeroScene {
   readonly scene = new Scene();
@@ -26,11 +27,6 @@ export class HeroScene {
   private readonly fundo: Scene['backgroundNode'];
   /** Material do chão (assado, com as sombras da torre): o espelho usa no tampo da maquete. */
   groundMaterial: Material | null = null;
-  private readonly reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  private readonly target = new Vector3();
-  private portrait = false;
-  private progress = 0;
-  private eased = 0;
 
   static async create(shadows: boolean, lowTextures: boolean): Promise<HeroScene> {
     let set: BakedSet | null = null;
@@ -110,37 +106,9 @@ export class HeroScene {
     fog.far = hero ? 900 : 2e5;
   }
 
-  /** Progresso do scroll do hero (0 = rua, 1 = rooftop). */
-  setProgress(p: number): void {
-    this.progress = MathUtils.clamp(p, 0, 1);
-  }
-
-  /** Enquadramento: no desktop a torre fica à direita (o texto do hero ocupa a esquerda); no retrato, centrada e mais longe. */
   resize(): void {
-    const aspect = innerWidth / innerHeight;
-    this.portrait = aspect <= 1.1;
-    this.camera.aspect = aspect;
+    this.camera.aspect = innerWidth / innerHeight;
     this.camera.updateProjectionMatrix();
-  }
-
-  update(elapsed: number, dt: number): void {
-    // O scroll do Lenis já é suave; um pouco de inércia extra evita degrau com roda de mouse sem Lenis (toque).
-    this.eased += (this.progress - this.eased) * (this.reduced ? 1 : 1 - Math.exp(-dt * 6));
-    const t = this.eased * this.eased * (3 - 2 * this.eased);
-    const sway = this.reduced ? 0 : Math.sin(elapsed * 0.1) * 0.16 * (1 - t * 0.6);
-    const a = HERO_CAM.az + sway + t * 0.32;
-    const r = MathUtils.lerp(HERO_CAM.r, this.portrait ? 92 : 72, t);
-    const y = MathUtils.lerp(HERO_CAM.y, ROOF + 4.5, t);
-    this.camera.position.set(Math.sin(a) * r, y, Math.cos(a) * r);
-    this.target.set(0, MathUtils.lerp(ROOF * 0.6, ROOF + 2, t), 0);
-    this.camera.lookAt(this.target);
-    const fov = this.portrait ? MathUtils.lerp(46, 48, t) : MathUtils.lerp(32, 36, t);
-    const off = this.portrait ? 0 : MathUtils.lerp(-6.5, -2, t);
-    if (fov !== this.camera.fov || off !== this.camera.filmOffset) {
-      this.camera.fov = fov;
-      this.camera.filmOffset = off;
-      this.camera.updateProjectionMatrix();
-    }
   }
 
   dispose(): void {

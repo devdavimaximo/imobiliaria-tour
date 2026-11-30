@@ -8,7 +8,7 @@ export type ProgressListener = (progress: number) => void;
 
 /**
  * Lenis + ScrollTrigger (vindo do Casa Aurora). Expõe o progresso 0..1 de um trecho do scroll (`track`).
- * No Mirante o trecho é só o hero (~150 vh, PLAN §4.1); o resto do site rola normal.
+ * No Mirante o trecho é o hero (uma tela, foto parada); o resto do site rola normal.
  */
 export class Scroll {
   readonly lenis: Lenis;

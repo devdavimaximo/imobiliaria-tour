@@ -10,10 +10,13 @@ import { initEspelho } from './sales/Espelho';
 
 /**
  * Boot: site HTML primeiro (prospect → seções → scroll), 3D depois.
- * O three/webgpu (~275 kB gzip) só baixa quando a página já carregou e ficou ociosa, para não pesar no LCP;
- * com `?frame=` (npm run frames) entra na hora. `html[data-frame-ready]` é o sinal que o `npm run frames` espera.
+ * O hero é uma foto; o three/webgpu (~275 kB gzip) e o bake da torre só baixam quando o espelho de vendas chega perto
+ * da tela. Com `?frame=` (npm run frames) entra na hora. `html[data-frame-ready]` é o sinal que o `npm run frames` espera.
  */
 async function boot(): Promise<void> {
+  // Dois three de propósito (torre e tour, decisão da M-3), baixados em paralelo: a marca global `__THREE__` só serve
+  // ao aviso "Multiple instances". Sem leitura nem escrita, nenhum dos dois avisa, venha quem vier primeiro.
+  Object.defineProperty(window, '__THREE__', { configurable: true, get: () => undefined, set: () => undefined });
   const prospect = await loadProspect();
   applyProspect(prospect);
   initAnalytics(prospect.slug);
@@ -28,12 +31,8 @@ async function boot(): Promise<void> {
   document.fonts?.ready.then(() => scroll.refresh());
 
   const start3d = () => {
-    // Tour aberto pelo deep link antes do 3D: o three do PSV já deixou a marca global (ver src/tour/open.ts).
-    delete (window as { __THREE__?: string }).__THREE__;
     return import('./boot3d')
       .then((m) => m.boot3d(scroll, prospect.slug))
-      // Hero interativo: aquece o tour em ocioso (chunk do PSV + índice), fora da conta do orçamento do hero.
-      .then(() => params.frame || aquecerTour())
       .catch((e: unknown) => console.error('[mirante] 3D falhou', e));
   };
 
@@ -46,11 +45,19 @@ async function boot(): Promise<void> {
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    // Primeira interação (rolar, tocar, mover o mouse, tecla) liga o 3D. Até a torre existir (M-4/M-5) o hero é só HTML/CSS;
-    // na M-5 entra um pôster estático da torre como LCP e o 3D assume por cima.
+    // Primeira interação (rolar, tocar, mover o mouse, tecla): aquece o tour em ocioso (chunk do PSV + índice), para o
+    // primeiro clique em qualquer "tour" (hero, diferenciais) abrir dentro do orçamento.
+    // Depois dela, o espelho a uma tela de distância liga o 3D (antes disso nada disputa banda com a foto do hero).
+    // O deep link ?unidade= rola até o espelho: o próprio scroll conta como interação.
     const evs = ['pointerdown', 'pointermove', 'wheel', 'touchstart', 'keydown', 'scroll'] as const;
+    const primeira = () => {
+      evs.forEach((e) => removeEventListener(e, primeira));
+      aquecerTour();
+      io.observe(document.getElementById('espelho') as HTMLElement);
+    };
+    evs.forEach((e) => addEventListener(e, primeira, { passive: true, once: true }));
     const go = () => {
-      evs.forEach((e) => removeEventListener(e, go));
+      io.disconnect();
       const html = document.documentElement;
       // Tour aberto pelo deep link: o toque é no panorama; subir a torre agora (texturas do bake, init do WebGPU) só
       // roubaria main thread e GPU do PSV (M-16, celular). Liga quando o tour fechar; até lá o Lenis segue no rAF.
@@ -67,7 +74,7 @@ async function boot(): Promise<void> {
       cancelAnimationFrame(raf);
       void start3d();
     };
-    evs.forEach((e) => addEventListener(e, go, { passive: true, once: true }));
+    const io = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && go(), { rootMargin: '0px 0px 100% 0px' });
   }
 }
 

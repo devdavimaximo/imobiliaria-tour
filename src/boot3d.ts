@@ -7,29 +7,30 @@ import { COVER_FRAMES } from './config/frames';
 import { HeroScene } from './tower/HeroScene';
 import { SalesView } from './sales/SalesView';
 
-/** Chunk do 3D (carregado depois do site): tier (?tier=) → renderer → torre do hero (luz assada) → loop. O pôster some quando a torre desenha. */
+/**
+ * Chunk do 3D (carregado quando o espelho de vendas se aproxima, ver src/main.ts): tier (?tier=) → renderer → torre
+ * (luz assada) → loop. O hero é uma foto (index.html); a cena da torre só desenha no palco do espelho.
+ */
 export async function boot3d(scroll: Scroll, slug: string | null): Promise<void> {
   const html = document.documentElement;
   const quality = await resolveQuality(params.tier);
   const renderer = await Renderer.create(quality.preset, params.debug);
+  // A cena da torre (HeroScene: torre, bake e o chão assado que vira o tampo da maquete), já em modo maquete.
   const hero = await HeroScene.create(quality.preset.shadows, quality.preset.tier === 'low');
   const { scene, camera } = hero;
   renderer.setCamera(camera);
   addEventListener('resize', () => hero.resize());
-  scroll.onChange((p) => hero.setProgress(params.frame ? 0 : p));
-  hero.update(0, 1);
+  hero.modo('espelho');
 
-  // Espelho de vendas: mesma cena, mesmo canvas, desenhada só no palco da seção (src/sales/SalesView.ts).
+  // Espelho de vendas: desenhado só no palco da seção (src/sales/SalesView.ts).
   const secEspelho = document.getElementById('espelho');
   const palco = document.querySelector<HTMLElement>('[data-espelho-palco]');
   const sales = secEspelho && palco ? new SalesView(scene, palco, hero.groundMaterial) : null;
   if (sales) html.classList.add('espelho-3d');
-  const heroTrack = document.getElementById('hero-track') as HTMLElement;
-  let modo: 'hero' | 'espelho' | null = null;
-  const setModo = (m: 'hero' | 'espelho') => {
+  let modo: 'espelho' | null = null;
+  const setModo = (m: 'espelho' | null) => {
     if (m === modo) return;
     modo = m;
-    hero.modo(m);
     sales?.ativo(m === 'espelho');
   };
 
@@ -49,24 +50,15 @@ export async function boot3d(scroll: Scroll, slug: string | null): Promise<void>
   };
 
   const loop = new Loop(renderer.three);
-  loop.add((dt, elapsed) => {
+  loop.add((dt) => {
     scroll.raf(performance.now());
-    // Só desenha o que está na tela: hero, espelho ou nada (as outras seções cobrem o canvas).
-    if (sales && secEspelho) {
-      const r = secEspelho.getBoundingClientRect();
-      if (r.bottom > 0 && r.top < innerHeight) {
-        if (modo !== 'espelho') governor?.reset();
-        setModo('espelho');
-        sales.render(renderer.three, dt);
-        drew(dt);
-        return;
-      }
-    }
-    if (heroTrack.getBoundingClientRect().bottom <= 0 && modo === 'hero') return;
-    if (modo !== 'hero') governor?.reset();
-    setModo('hero');
-    hero.update(params.frame ? 0 : elapsed, dt);
-    renderer.three.render(scene, camera);
+    // Só desenha com o espelho na tela (as outras seções cobrem o canvas); fora dele, nenhum quadro.
+    if (!sales || !secEspelho) return;
+    const r = secEspelho.getBoundingClientRect();
+    if (r.bottom <= 0 || r.top >= innerHeight) return setModo(null);
+    if (modo !== 'espelho') governor?.reset();
+    setModo('espelho');
+    sales.render(renderer.three, dt);
     drew(dt);
   });
   // Tour aberto = PSV renderizando: a torre para (nunca dois loops de render ao mesmo tempo).
@@ -82,9 +74,8 @@ export async function boot3d(scroll: Scroll, slug: string | null): Promise<void>
   hold(html.classList.contains('tour-open'));
 
   html.dataset.tier = quality.preset.tier;
-  // Primeiro quadro da torre pronto: o canvas entra por cima do pôster (sem fade nas capturas).
+  // Torre pronta: o canvas aparece no palco do espelho (sem fade nas capturas).
   if (params.frame) html.classList.add('no-fade');
-  renderer.three.render(scene, camera);
   requestAnimationFrame(() => html.classList.add('gl-ready'));
   html.dataset.backend = renderer.backend;
 

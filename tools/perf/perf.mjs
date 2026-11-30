@@ -1,8 +1,8 @@
 /**
  * `npm run perf`: mede o orçamento de performance do CLAUDE.md no BUILD (rode `npm run build` antes).
  * Sobe o `vite preview` sobre dist/, abre o Chrome instalado (Playwright) em dois perfis e mede:
- *   - LCP (PerformanceObserver), bytes e tempo até o hero 3D interativo (`html.gl-ready`, depois da 1ª interação);
- *   - FPS e draw calls do hero e do espelho (contadores de `?perf`, ver src/boot3d.ts);
+ *   - LCP (PerformanceObserver) e bytes até o hero (foto); bytes e tempo até o 3D do espelho (`html.gl-ready`, ao rolar até ele);
+ *   - FPS e draw calls do espelho (contadores de `?perf`, ver src/boot3d.ts);
  *   - tour aberto a frio pelo botão do site: clique → preview na tela (`data-tour-ready`) e → último tile em alta;
  *   - FPS do tour arrastando a cena; maior nível de tiles pedido (face de cubo = largura / 4).
  * Perfis: desktop 1600×900 (rede 20 Mbps / 40 ms, CPU 1×) e mobile 390×844 DPR 3 (4G: 9 Mbps / 150 ms, CPU 4×).
@@ -103,16 +103,12 @@ try {
     r.lcp = Math.round(await page.evaluate(() => window.__lcp));
     r.bytesSite = bytesAte(Infinity);
 
-    // 1ª interação liga o 3D (src/main.ts). Tempo e bytes até a torre desenhar por cima do pôster.
-    const tInt = await agoraCdp();
+    // Hero = foto: o que baixou até aqui (HTML, CSS, JS do site, foto) é o custo do hero.
+    r.bytesHero = r.bytesSite;
+    // 1ª interação aquece o tour (src/main.ts); o 3D só liga com o espelho perto da tela.
     if (P.ctx.hasTouch) await page.touchscreen.tap(195, 700);
     else await page.mouse.move(800, 450);
-    await page.waitForSelector('html.gl-ready', { timeout: 60_000, state: 'attached' });
-    const tGl = await agoraCdp();
-    r.heroMs = Math.round((tGl - tInt) * 1000);
-    r.bytesHero = bytesAte(tGl);
-    r.tier = await page.evaluate(() => document.documentElement.dataset.tier);
-    r.backend = await page.evaluate(() => document.documentElement.dataset.backend);
+    await espera(1500);
 
     const fps = async (ms) => {
       const a = await page.evaluate(() => ({ f: window.__mirante?.frames ?? 0, t: performance.now() }));
@@ -120,11 +116,16 @@ try {
       const b = await page.evaluate(() => ({ f: window.__mirante?.frames ?? 0, t: performance.now(), calls: window.__mirante?.calls, dpr: window.__mirante?.dpr, modo: window.__mirante?.modo }));
       return { fps: +(((b.f - a.f) * 1000) / (b.t - a.t)).toFixed(1), calls: b.calls, dpr: b.dpr, modo: b.modo };
     };
-    await espera(2500);
-    r.hero = await fps(5000);
 
-    // Espelho de vendas (mesmo canvas, só o palco).
+    // Espelho de vendas: rolar até ele liga o 3D. Tempo e bytes até a torre aparecer no palco.
+    const tEsp = await agoraCdp();
     await page.evaluate(() => document.getElementById('espelho')?.scrollIntoView({ block: 'start' }));
+    await page.waitForSelector('html.gl-ready', { timeout: 60_000, state: 'attached' });
+    const tGl = await agoraCdp();
+    r.espelhoMs = Math.round((tGl - tEsp) * 1000);
+    r.bytes3d = bytesAte(tGl);
+    r.tier = await page.evaluate(() => document.documentElement.dataset.tier);
+    r.backend = await page.evaluate(() => document.documentElement.dataset.backend);
     await espera(3000);
     r.espelho = await fps(5000);
 
@@ -197,10 +198,9 @@ for (const r of Object.values(resultados)) {
   console.info(`\n[perf] ${r.perfil} · tier=${r.tier} · backend=${r.backend}`);
   const linhas = [
     ['LCP', `${r.lcp} ms`, `< ${o.lcp} ms`, ok(r.lcp, o.lcp)],
-    ['Download até o hero 3D', `${kb(r.bytesHero)} (${r.heroMs} ms após a interação)`, `< ${kb(o.bytes)}`, ok(r.bytesHero, o.bytes)],
-    ['FPS hero', `${r.hero.fps} (DPR ${r.hero.dpr})`, `${o.fps}`, ok(r.hero.fps, o.fps * 0.95, false)],
-    ['Draw calls hero', `${r.hero.calls}`, `< ${o.calls}`, ok(r.hero.calls, o.calls)],
-    ['FPS espelho', `${r.espelho.fps}`, `${o.fps}`, ok(r.espelho.fps, o.fps * 0.95, false)],
+    ['Download até o hero', `${kb(r.bytesHero)} (foto)`, `< ${kb(o.bytes)}`, ok(r.bytesHero, o.bytes)],
+    ['Download até o 3D', `${kb(r.bytes3d)} (${r.espelhoMs} ms após rolar ao espelho)`, `< ${kb(o.bytes)}`, ok(r.bytes3d, o.bytes)],
+    ['FPS espelho', `${r.espelho.fps} (DPR ${r.espelho.dpr})`, `${o.fps}`, ok(r.espelho.fps, o.fps * 0.95, false)],
     ['Draw calls espelho', `${r.espelho.calls}`, `< ${o.calls}`, ok(r.espelho.calls, o.calls)],
     ['Tour: preview visível', `${r.tourPreviewMs} ms (${r.tourEtapas.poster != null ? 'pôster' : 'PSV'}; PSV pronto em ${r.tourEtapas.ready} ms)`, `< ${o.preview} ms`, ok(r.tourPreviewMs, o.preview)],
     ['Tour: alta completa', `${r.tourAltaMs} ms (${r.tourTiles} tiles, ${kb(r.tourTilesBytes)})`, `< ${o.alta} ms`, ok(r.tourAltaMs, o.alta)],

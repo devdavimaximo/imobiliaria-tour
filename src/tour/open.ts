@@ -39,9 +39,7 @@ export function variantesDe(panos: string): Promise<Record<string, Record<string
 let chunk: Promise<typeof import('./TourApp')> | null = null;
 function tourChunk(): Promise<typeof import('./TourApp')> {
   if (!chunk) {
-    // O tour roda com o three que o PSV pede (decisão da M-3); sem isto, o segundo three avisa "Multiple instances"
-    // ao ver a marca global deixada pelo da torre. A marca só serve a esse aviso.
-    delete (window as { __THREE__?: string }).__THREE__;
+    // O tour roda com o three que o PSV pede (decisão da M-3); o aviso "Multiple instances" fica calado em src/main.ts.
     chunk = import('./TourApp').catch((e: unknown) => {
       chunk = null;
       throw e;
