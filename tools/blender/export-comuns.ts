@@ -92,7 +92,10 @@ function pecas(moveis: Movel[], externo: boolean): Peca[] {
       case 'esteira': out.push(assetOu('esteira', r, 0, f, 'fit', undefined, { proc: 'esteira', r, y: 0, h: 1.4, f })); break;
       case 'rack_halteres': out.push(assetOu('rack_halteres', r, 0, f, 'fit', undefined, { proc: 'rack_halteres', r, y: 0, h: 0.85, f })); break;
       case 'banco_supino': out.push(assetOu('banco_supino', r, 0, f, 'fit', undefined, { proc: 'banco_supino', r, y: 0, h: 0.45, f })); break;
-      case 'colchonete': out.push({ tipo: 'proc', proc: 'colchonete', r, y: 0, h: 0.012, mat: 'almofada_oliva' }); break;
+      case 'colchonete': out.push({ tipo: 'proc', proc: 'colchonete', r, y: 0, h: 0.012, mat: 'eva' }); break;
+      case 'bike': out.push({ tipo: 'proc', proc: 'bike', r, y: 0, h: 1.18, f }); break;
+      case 'kettlebells': out.push({ tipo: 'proc', proc: 'kettlebells', r, y: 0, h: 0.35 }); break;
+      case 'bola': out.push({ tipo: 'proc', proc: 'bola', r, y: 0, h: Math.min(r[2] - r[0], r[3] - r[1]) }); break;
       case 'espreguicadeira': out.push(asset('espreguicadeira_teca', r, 0, f, 'fit')); break;
       case 'estar_externo': out.push(asset('estar_fogo', r, 0, f, 'altura', 0.78)); break;
       case 'aparador': {

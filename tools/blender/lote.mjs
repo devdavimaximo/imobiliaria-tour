@@ -38,6 +38,19 @@ const LOTES = {
     tiles('--set=comum'),
     ['tools/panos/capas.mjs'], // cards de diferenciais/lazer saem dos tiles: refazer com o render final
   ],
+  // Tudo o que ainda está em prévia, num lote só: áreas comuns (térreo e rooftop), 2Q inteiro e as noites do 3Q.
+  // Cada conjunto vira tiles assim que termina (o tour troca a prévia pelo final sozinho); as capas saem no fim.
+  final: [
+    panos('--tipologia=comum', '--pavimento=terreo', '--hora=dia'),
+    tiles('--set=comum'),
+    panos('--tipologia=comum', '--all'),
+    tiles('--set=comum'),
+    panos('--tipologia=2q', '--all'),
+    tiles('--set=2q'),
+    panos('--tipologia=3q', '--hora=noite', '--all'),
+    tiles('--set=3q'),
+    ['tools/panos/capas.mjs'],
+  ],
 };
 
 const passos = LOTES[args.nome];

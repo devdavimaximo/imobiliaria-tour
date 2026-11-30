@@ -185,7 +185,12 @@ def materiais():
     _placas("piso_externo", 0.6, 0.6, "#b9b2a6", "#aea79a", "#8f897e", 0.8, junta_m=0.006, nz=0.12)
     _placas("pastilha", 0.05, 0.05, "#a6d6d6", "#93cbcd", "#e6eeec", 0.12, junta_m=0.0025)
     _solido("pedra_clara", "#e2dbce", 0.5, nz=0.08)
-    _solido("borracha", "#4a4b4e", 0.85, nz=0.12)
+    # Piso da academia: placas de borracha 1 × 1 m com granulado (o sólido liso virava uma mancha marrom-escura).
+    _placas("borracha", 1.0, 1.0, "#5a5c5f", "#535558", "#2e2f31", 0.9, junta_m=0.0015, nz=0.35)
+    _solido("borracha_lona", "#222325", 0.8, nz=0.1)
+    _solido("visor", "#06080b", 0.06)
+    _solido("bola", "#a5634b", 0.4)  # terracota da paleta do decorado
+    _solido("eva", "#66735f", 0.75)  # colchonete sálvia (o linho oliva saía amarelado sob a luz quente)
     _solido("couro_preto", "#1d1b1a", 0.45)
     _agua()
 
@@ -195,6 +200,51 @@ def hcyl(name, cx, cy, cz, r, length, eixo, material):
     """Cilindro deitado (eixo 'x' ou 'z' da torre), centrado em (cx, cy, cz)."""
     o = cylinder(name, cx, cy - length / 2, cz, r, length, material, verts=16)
     o.rotation_euler = (math.pi / 2, 0, 0) if eixo == "z" else (0, math.pi / 2, 0)
+    return o
+
+
+PISO_INT = 0.012  # espessura do piso interno (export-comuns.ts): peça apoiada no chão começa aqui
+
+
+def _local(r, f):
+    """Eixos locais da peça: u de trás para a frente (para onde ela olha), v na largura. Retorna (L, W, M(u, v) → x, z)."""
+    x0, z0, x1, z1 = r
+    if f in ("l", "o"):
+        L, W = x1 - x0, z1 - z0
+        return L, W, (lambda u, v: (x0 + u, z0 + v)) if f == "l" else (lambda u, v: (x1 - u, z0 + v))
+    L, W = z1 - z0, x1 - x0
+    return L, W, (lambda u, v: (x0 + v, z0 + u)) if f == "n" else (lambda u, v: (x0 + v, z1 - u))
+
+
+def _lbox(name, M, u0, v0, ya, u1, v1, yb, material, bevel=0.006):
+    xa, za = M(u0, v0)
+    xb, zb = M(u1, v1)
+    box(name, min(xa, xb), ya, min(za, zb), max(xa, xb), yb, max(za, zb), material, bevel=bevel)
+
+
+def _lcyl(name, M, f, u, v, yc, r, comp, eixo, material, verts=24):
+    """Cilindro deitado no eixo local 'u' ou 'v', centrado em (u, v, yc)."""
+    cx, cz = M(u, v)
+    ex = "x" if (eixo == "u") == (f in ("l", "o")) else "z"
+    o = cylinder(name, cx, yc - comp / 2, cz, r, comp, material, verts=verts)
+    o.rotation_euler = (math.pi / 2, 0, 0) if ex == "z" else (0, math.pi / 2, 0)
+    return o
+
+
+def esfera(name, cx, cy, cz, r, material):
+    import bmesh
+
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=16, radius=r)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    for pl in me.polygons:
+        pl.use_smooth = True
+    me.materials.append(mat(material))
+    o = bpy.data.objects.new(name, me)
+    o.location = b(cx, cy, cz)
+    col("mobiliario").objects.link(o)
     return o
 
 
@@ -213,28 +263,65 @@ def proc_comum(p, y0, d):
         box(k + "_trabalho", bx0 + ox + 0.05, y + 0.72, bz0 + oz, bx1 + ox - 0.05, y + 0.75, bz1 + oz, "freijo")
         return True
     if k == "esteira":
-        along_x = f in ("l", "o")
-        box(k + "_base", x0, y + 0.04, z0, x1, y + 0.2, z1, "escuro", bevel=0.02)
-        ins = 0.09
-        if along_x:
-            box(k + "_lona", x0 + 0.1, y + 0.2, z0 + ins, x1 - 0.1, y + 0.215, z1 - ins, "borracha", bevel=0)
-        else:
-            box(k + "_lona", x0 + ins, y + 0.2, z0 + 0.1, x1 - ins, y + 0.215, z1 - 0.1, "borracha", bevel=0)
-        # Montantes e console na frente (lado f).
-        fx0, fz0, fx1, fz1 = A.lado_rect((x0, z0, x1, z1), f, 0.12)
-        if along_x:
-            for zz in (z0 + 0.03, z1 - 0.08):
-                box(k + "_montante", fx0, y + 0.2, zz, fx1 - 0.06, y + 1.25, zz + 0.05, "metal_preto")
-            cx_ = (fx0 + fx1) / 2
-            box(k + "_console", cx_ - 0.16 + (0.1 if f == "o" else -0.1), y + 1.2, z0 + 0.03, cx_ + 0.06 + (0.1 if f == "o" else -0.1), y + 1.36, z1 - 0.03, "escuro", bevel=0.02)
-            for zz in (z0 + 0.03, z1 - 0.08):
-                xs = (fx0 - 0.45, fx0) if f == "l" else (fx1, fx1 + 0.45)
-                box(k + "_corrimao", xs[0], y + 1.02, zz, xs[1], y + 1.06, zz + 0.05, "metal_preto")
-        else:
-            for xx in (x0 + 0.03, x1 - 0.08):
-                box(k + "_montante", xx, y + 0.2, fz0, xx + 0.05, y + 1.25, fz1 - 0.06, "metal_preto")
-            cz_ = (fz0 + fz1) / 2
-            box(k + "_console", x0 + 0.03, y + 1.2, cz_ - 0.16, x1 - 0.03, y + 1.36, cz_ + 0.06, "escuro", bevel=0.02)
+        # Deck com trilhos de alumínio e lona, capô do motor na frente, montantes e corrimãos tubulares, console com visor.
+        L, W, M = _local(p["r"], f)
+        y = y + PISO_INT
+        _lbox(k + "_base", M, 0, 0, y + 0.03, L, W, y + 0.18, "escuro", bevel=0.02)
+        for v0, v1 in ((0.02, 0.1), (W - 0.1, W - 0.02)):
+            _lbox(k + "_trilho", M, 0.04, v0, y + 0.18, L - 0.34, v1, y + 0.195, "inox", bevel=0.003)
+        _lbox(k + "_lona", M, 0.07, 0.11, y + 0.18, L - 0.36, W - 0.11, y + 0.193, "borracha_lona", bevel=0)
+        _lbox(k + "_capo", M, L - 0.36, 0.03, y + 0.03, L, W - 0.03, y + 0.3, "escuro", bevel=0.04)
+        for v in (0.06, W - 0.06):
+            cx_, cz_ = M(L - 0.14, v)
+            cylinder(k + "_montante", cx_, y + 0.28, cz_, 0.028, 0.95, "metal_preto", verts=16)
+            _lcyl(k + "_corrimao", M, f, L - 0.42, v, y + 1.02, 0.018, 0.56, "u", "metal_preto", verts=16)
+        _lbox(k + "_console", M, L - 0.32, 0.03, y + 1.18, L - 0.04, W - 0.03, y + 1.36, "escuro", bevel=0.025)
+        _lbox(k + "_visor", M, L - 0.335, 0.2, y + 1.21, L - 0.32, W - 0.2, y + 1.33, "visor", bevel=0)
+        _lcyl(k + "_pegador", M, f, L - 0.34, W / 2, y + 1.12, 0.017, W - 0.16, "v", "borracha_lona", verts=16)
+        return True
+    if k == "bike":
+        # Bicicleta ergométrica: base com estabilizadores, volante carenado na frente, selim, guidão e visor.
+        L, W, M = _local(p["r"], f)
+        y = y + PISO_INT
+        c = W / 2
+        for u0 in (0.04, L - 0.14):
+            _lbox(k + "_estab", M, u0, 0.02, y, u0 + 0.1, W - 0.02, y + 0.06, "metal_preto", bevel=0.012)
+        _lbox(k + "_viga", M, 0.08, c - 0.04, y + 0.05, L - 0.08, c + 0.04, y + 0.12, "escuro", bevel=0.015)
+        _lcyl(k + "_volante", M, f, L - 0.3, c, y + 0.4, 0.27, 0.11, "v", "escuro", verts=40)
+        _lcyl(k + "_aro", M, f, L - 0.3, c, y + 0.4, 0.2, 0.115, "v", "inox", verts=40)
+        _lbox(k + "_coluna", M, 0.27, c - 0.035, y + 0.1, 0.37, c + 0.035, y + 0.64, "escuro", bevel=0.012)
+        cx_, cz_ = M(0.32, c)
+        cylinder(k + "_canote", cx_, y + 0.62, cz_, 0.022, 0.18, "inox", verts=16)
+        _lbox(k + "_selim", M, 0.2, c - 0.09, y + 0.8, 0.46, c + 0.09, y + 0.86, "couro_preto", bevel=0.025)
+        _lbox(k + "_mastro", M, L - 0.5, c - 0.035, y + 0.1, L - 0.42, c + 0.035, y + 1.04, "escuro", bevel=0.012)
+        _lcyl(k + "_guidao", M, f, L - 0.55, c, y + 1.04, 0.016, 0.48, "v", "borracha_lona", verts=16)
+        _lbox(k + "_console", M, L - 0.5, c - 0.1, y + 1.06, L - 0.38, c + 0.1, y + 1.18, "escuro", bevel=0.015)
+        _lbox(k + "_visor", M, L - 0.51, c - 0.075, y + 1.08, L - 0.5, c + 0.075, y + 1.16, "visor", bevel=0)
+        _lcyl(k + "_pedivela", M, f, 0.64, c, y + 0.32, 0.1, 0.2, "v", "metal_preto", verts=24)
+        for v0 in (c - 0.2, c + 0.1):
+            _lbox(k + "_pedal", M, 0.6, v0, y + 0.3, 0.68, v0 + 0.1, y + 0.33, "escuro", bevel=0.005)
+        return True
+    if k == "kettlebells":
+        # Fileira de kettlebells no chão, do menor para o maior.
+        along_x = (x1 - x0) >= (z1 - z0)
+        L0, L1 = (x0, x1) if along_x else (z0, z1)
+        dm = (z0 + z1) / 2 if along_x else (x0 + x1) / 2
+        n = max(1, int((L1 - L0) / 0.3))
+        yb = y + PISO_INT
+        for i in range(n):
+            u = L0 + (L1 - L0) * (i + 0.5) / n
+            r = 0.085 + 0.045 * i / max(1, n - 1)
+            px, pz = (u, dm) if along_x else (dm, u)
+            yc = yb + r * 0.92
+            esfera(f"{k}_{i}", px, yc, pz, r, "escuro")
+            for s in (-1, 1):
+                ox, oz = (s * r * 0.55, 0) if along_x else (0, s * r * 0.55)
+                cylinder(f"{k}_haste{i}", px + ox, yc + r * 0.6, pz + oz, 0.015, r * 0.92, "escuro", verts=12)
+            hcyl(f"{k}_alca{i}", px, yc + r * 1.5, pz, 0.017, r * 1.26, "x" if along_x else "z", "escuro")
+        return True
+    if k == "bola":
+        rr = min(x1 - x0, z1 - z0) / 2
+        esfera(k, (x0 + x1) / 2, y + PISO_INT + rr, (z0 + z1) / 2, rr, "bola")
         return True
     if k == "rack_halteres":
         along_x = (x1 - x0) >= (z1 - z0)
@@ -277,7 +364,8 @@ def proc_comum(p, y0, d):
                 box(k + "_pe", xx, y, z0 - 0.06, xx + 0.06, y + 0.08, z1 + 0.06, "metal_preto")
         return True
     if k == "colchonete":
-        box(k, x0, y, z0, x1, y + 0.012, z1, p.get("mat") or "almofada_oliva", bevel=0.004)
+        # Sobre o piso (antes começava em y, coplanar com o piso de 12 mm, e saía como um retângulo preto).
+        box(k, x0, y + PISO_INT, z0, x1, y + PISO_INT + 0.015, z1, p.get("mat") or "almofada_oliva", bevel=0.005)
         return True
     if k == "aparador":
         box(k + "_rodape", x0 + 0.04, y, z0 + 0.04, x1 - 0.04, y + 0.12, z1 - 0.04, "escuro")
@@ -385,7 +473,7 @@ def luz_terreo(scene, d):
             al = bpy.data.lights.new(f"forro_{a['id']}_{i}", type="AREA")
             al.shape = "RECTANGLE"
             al.size, al.size_y = w * 0.7, dd * 0.7
-            al.energy = FILL_TERREO * w * dd * (1.8 if a["id"] == "academia" else 1.0)  # piso de borracha escuro
+            al.energy = FILL_TERREO * w * dd * (1.3 if a["id"] == "academia" else 1.0)  # piso de borracha escuro (+ perfis)
             al.color = (1.0, 0.9, 0.78)
             ob = bpy.data.objects.new(f"forro_{a['id']}_{i}", al)
             ob.location = b((r[0] + r[2]) / 2, d["y0"] + a["forro"] - 0.04, (r[1] + r[3]) / 2)
@@ -394,7 +482,46 @@ def luz_terreo(scene, d):
             scene.collection.objects.link(ob)
     # Pendentes do salão e do hall acesos (decorado de stand: luz quente mesmo de dia, como na foto de referência).
     _pendentes(scene, d, 18.0)
+    _perfis_academia(scene, d)
     _portais(scene, d)
+
+
+PERFIL_Y = 3.2  # altura dos perfis suspensos da academia (pé-direito duplo: pendurados, não no forro)
+PERFIL_W_M = 9.0  # W por metro de perfil
+
+
+def _perfis_academia(scene, d):
+    """Linhas de LED suspensas por cabos, no sentido longo de cada retângulo da academia (o forro a 5 m ficava um plano
+    marrom vazio, sem nenhuma fonte de luz à vista). A fita aparece (material led); a luz real é uma área estreita."""
+    y0 = d["y0"]
+    for a in d["ambientes"]:
+        if a["id"] != "academia":
+            continue
+        forro = y0 + a["forro"]
+        yl = y0 + PERFIL_Y
+        for i, r in enumerate(a["rects"]):
+            ao_x = (r[2] - r[0]) >= (r[3] - r[1])
+            lo, hi = (r[0], r[2]) if ao_x else (r[1], r[3])
+            c0, c1 = (r[1], r[3]) if ao_x else (r[0], r[2])
+            for j, c in enumerate(A._pontos(c0, c1, 1.5, 0.8)):
+                a0, a1 = lo + 0.6, hi - 0.6
+                nm = f"perfil_{i}_{j}"
+
+                def rect(u0, u1, w0, w1):
+                    return (u0, c + w0, u1, c + w1) if ao_x else (c + w0, u0, c + w1, u1)
+
+                px0, pz0, px1, pz1 = rect(a0, a1, -0.03, 0.03)
+                box(nm, px0, yl, pz0, px1, yl + 0.07, pz1, "metal_preto", bevel=0.004)
+                lx0, lz0, lx1, lz1 = rect(a0 + 0.01, a1 - 0.01, -0.022, 0.022)
+                box(nm + "_led", lx0, yl - 0.004, lz0, lx1, yl + 0.001, lz1, "led", bevel=0)
+                for u in (a0 + 0.35, a1 - 0.35):
+                    cx_, cz_ = (u, c) if ao_x else (c, u)
+                    cylinder(nm + "_cabo", cx_, yl + 0.07, cz_, 0.0025, forro - yl - 0.07, "escuro", verts=8)
+                comp = a1 - a0
+                L = A._luz(scene, nm, "AREA", b((a0 + a1) / 2 if ao_x else c, yl - 0.01, c if ao_x else (a0 + a1) / 2),
+                           PERFIL_W_M * comp, area=(comp, 0.04) if ao_x else (0.04, comp))
+                L.visible_camera = False
+                L.visible_glossy = False
 
 
 def luz_rooftop(scene, d, noite):
@@ -455,6 +582,7 @@ def main():
     pav = d["pavimento"]
     noite = hora == "noite"
     cidade.NOITE[0] = noite
+    cidade.ARVORE_DETALHE[0] = pav == "terreo"  # jardim a poucos metros do vidro
     # Pendentes de papel acesos (material emissivo) no rooftop também no fim de tarde e no térreo de dia.
     A.NOITE[0] = True
     samples = int(args.get("samples", "48" if modo == "preview" else ("24" if noite else "16")))
