@@ -93,6 +93,23 @@ function recorte({ data, W, H }, yaw, pitch, fovH, w, h) {
 for (const [grupo, g] of Object.entries(GRUPOS)) {
   for (const item of g.itens) {
     if (only && !only.includes(item.id)) continue;
+    const nome = `${grupo}-${item.id}`;
+    const h = item.capa?.quadrado ? g.w : g.h;
+    // Foto realista da capa (assets/capas/<nome>.jpg) no lugar do recorte do panorama: recorte central na proporção do
+    // grupo, sem ampliar (a largura fica no menor entre a do grupo e a da foto).
+    const foto = join(ROOT, 'assets', 'capas', `${nome}.jpg`);
+    if (existsSync(foto)) {
+      const m = await sharp(foto).metadata();
+      const w = Math.min(g.w, m.width, Math.round((m.height * g.w) / h));
+      const hh = Math.round((w * h) / g.w);
+      const img = sharp(foto).resize(w, hh, { fit: 'cover', kernel: 'lanczos3' });
+      const [big] = await Promise.all([
+        img.clone().webp({ quality: 80, effort: 6 }).toFile(join(OUT, `${nome}.webp`)),
+        img.clone().resize(Math.round(w / 2), Math.round(hh / 2), { kernel: 'lanczos3' }).webp({ quality: 78, effort: 6 }).toFile(join(OUT, `${nome}-sm.webp`)),
+      ]);
+      console.info(`[capas] ${nome}: foto assets/capas · ${w}×${hh} · ${(big.size / 1024).toFixed(0)} KB`);
+      continue;
+    }
     const no = item.tour;
     const conj = tour.conjuntos.find((c) => (item.conjunto ? c.id === item.conjunto : true) && no in c.nos);
     if (!conj) {
@@ -111,10 +128,8 @@ for (const [grupo, g] of Object.entries(GRUPOS)) {
     const yaw = rad(item.capa?.yaw ?? ini.yaw), pitch = rad(item.capa?.pitch ?? ini.pitch), fov = rad(item.capa?.fov ?? g.fov);
     const t0 = Date.now();
     const eq = await equirect(join(base, v));
-    const h = item.capa?.quadrado ? g.w : g.h;
     const raw = recorte(eq, yaw, pitch, fov, g.w, h);
     const img = sharp(raw, { raw: { width: g.w, height: h, channels: 3 } });
-    const nome = `${grupo}-${item.id}`;
     const [big] = await Promise.all([
       img.clone().webp({ quality: 78, effort: 6 }).toFile(join(OUT, `${nome}.webp`)),
       img.clone().resize(Math.round(g.w / 2), Math.round(h / 2), { kernel: 'lanczos3' }).webp({ quality: 76, effort: 6 }).toFile(join(OUT, `${nome}-sm.webp`)),

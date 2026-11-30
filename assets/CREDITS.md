@@ -7,7 +7,8 @@
 | Lythwood Room (HDRI, JPG tonemapped) | Poly Haven | https://polyhaven.com/a/lythwood_room | CC0 | Tour M-3, panorama de teste do living (public/panos/teste/) |
 | Hotel Room (HDRI, JPG tonemapped) | Poly Haven | https://polyhaven.com/a/hotel_room | CC0 | Tour M-3, panorama de teste do suíte (public/panos/teste/) |
 | Modern Bathroom (HDRI, JPG tonemapped) | Poly Haven | https://polyhaven.com/a/modern_bathroom | CC0 | Tour M-3, panorama de teste do banho (public/panos/teste/) |
-| Foto do hero "Torre ao entardecer" | Própria: gerada com IA de imagem a partir do render 3D do projeto | assets/hero/torre-entardecer.png | Própria (sem terceiros) | Hero e OG image (public/hero/, npm run poster) |
+| Foto do hero "Torre ao entardecer" | Própria: gerada com IA de imagem a partir do render 3D do projeto | assets/hero/torre-entardecer.jpg | Própria (sem terceiros) | Hero e OG image (public/hero/, npm run poster) |
+| Capas dos cards de diferenciais e lazer | Própria: geradas com IA de imagem a partir dos panoramas do projeto | assets/capas/ | Própria (sem terceiros) | Cards §4.2 e §4.6 (public/capas/, npm run capas) |
 | Agave Attenuata Potted Plant- Abigail Walling (`agave_vaso`) | awalling | https://sketchfab.com/3d-models/agave-attenuata-potted-plant-abigail-walling-4c120037ed254c879265e0995c96964f | CC-BY-4.0 | Plantas da sacada e do rooftop |
 | Weight Bench (`banco_supino`) | Kroko.blend | https://sketchfab.com/3d-models/7d3f36991a0c41daa7b142a82fc10a3c | CC-BY-4.0 | Banco da academia |
 | The Zen Bench (`banco_travertino`) | ArchitectSheraaaz | https://sketchfab.com/3d-models/the-zen-bench-06d6076415b740dbab9d563efdd998ee | CC-BY-4.0 | Banco do hall de entrada |

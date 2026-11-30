@@ -83,7 +83,7 @@ async function ogImage(seo: Seo, kicker: string[], logo: string | null, destaque
       .toBuffer();
     layers.push({ input: mono, top: fio - 30 - height, left: 72 });
   }
-  return sharp(resolve(root, 'assets/hero/torre-entardecer.png'))
+  return sharp(resolve(root, 'assets/hero/torre-entardecer.jpg'))
     .resize(W, H, { fit: 'cover', position: 'centre' })
     .composite(layers)
     .jpeg({ quality: 84, mozjpeg: true })
