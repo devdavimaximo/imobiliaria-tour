@@ -54,7 +54,7 @@ export function renderSections(prospectNome: string | null): void {
     emp.diferenciais.forEach((d, i) => {
       const li = h('li', 'feat');
       li.append(h('span', 'feat__n', pad(i + 1)), h('h3', 'feat__t', d.titulo), h('p', 'feat__p', d.texto));
-      li.prepend(frame360(`feat__img tone-${i % 4}`, d.tour, d.titulo));
+      li.prepend(frame360(`feat__img tone-${i % 4}`, d.tour, d.titulo, [`diferencial-${d.id}`, 1000], '(max-width: 560px) 92vw, (max-width: 980px) 46vw, 23vw'));
       el.append(li);
     });
   });
@@ -64,7 +64,7 @@ export function renderSections(prospectNome: string | null): void {
   fill('lazer', (el) => {
     emp.lazer.forEach((l, i) => {
       const li = h('li', `lz${i === 0 ? ' lz--big' : ''}`);
-      li.append(frame360(`lz__img tone-${(i + 1) % 4}`, l.tour, l.titulo));
+      li.append(frame360(`lz__img tone-${(i + 1) % 4}`, l.tour, l.titulo, [`lazer-${l.id}`, 1440], i === 0 ? '(max-width: 980px) 92vw, 50vw' : '(max-width: 560px) 92vw, (max-width: 980px) 46vw, 32vw'));
       const c = h('div', 'lz__copy');
       c.append(h('p', 'eyebrow', l.onde), h('h3', 'lz__t', l.titulo), h('p', '', l.texto));
       li.append(c);
@@ -174,14 +174,34 @@ function pitchWhatsApp(prospectNome: string | null): void {
 }
 
 /**
- * Imagem de diferencial/lazer que abre o tour direto no nó (PLAN §4.2 e §4.6). Sem conjunto com esse nó, fica só a
- * imagem (decorativa).
+ * Recorte do panorama do nó (`npm run capas` → public/capas/<nome>.webp e -sm.webp). O tom em gradiente fica por
+ * baixo enquanto carrega; se a capa não existir (nó sem render), o tom continua sozinho.
  */
-function frame360(cls: string, no: string | undefined, titulo: string): HTMLElement {
+function capaImg(nome: string, w: number, sizes: string): HTMLImageElement {
+  const src = `${import.meta.env.BASE_URL}capas/${nome}`;
+  const img = h('img', 'capa', undefined, { alt: '', loading: 'lazy', decoding: 'async', src: `${src}.webp`, srcset: `${src}-sm.webp ${w / 2}w, ${src}.webp ${w}w`, sizes });
+  const ok = () => img.classList.add('is-on');
+  if (img.complete && img.naturalWidth) ok();
+  else {
+    img.addEventListener('load', ok, { once: true });
+    img.addEventListener('error', () => img.remove(), { once: true });
+  }
+  return img;
+}
+
+/**
+ * Imagem de diferencial/lazer que abre o tour direto no nó (PLAN §4.2 e §4.6): o recorte do próprio panorama do nó.
+ * Sem conjunto com esse nó, fica só a imagem (decorativa).
+ */
+function frame360(cls: string, no: string | undefined, titulo: string, capa: [nome: string, w: number], sizes: string): HTMLElement {
   const tour = no ? tourData.conjuntos.find((c) => no in c.nos)?.id : undefined;
-  if (!tour) return h('div', cls, undefined, { 'aria-hidden': 'true' });
+  if (!tour) {
+    const d = h('div', cls, undefined, { 'aria-hidden': 'true' });
+    d.append(capaImg(...capa, sizes));
+    return d;
+  }
   const b = h('button', `${cls} go360`, undefined, { type: 'button', 'aria-label': `${titulo}: abrir no tour 360°`, 'data-tour-set': tour, 'data-tour-no': no! });
-  b.append(h('span', 'go360__b', '360°'));
+  b.append(capaImg(...capa, sizes), h('span', 'go360__b', '360°'));
   b.addEventListener('click', () => dispatchEvent(new CustomEvent('mirante:abrir-tour', { detail: { tour, no, opener: b } })));
   return b;
 }

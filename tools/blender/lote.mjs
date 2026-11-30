@@ -36,6 +36,7 @@ const LOTES = {
     tiles('--set=comum'),
     panos('--tipologia=comum', '--all'),
     tiles('--set=comum'),
+    ['tools/panos/capas.mjs'], // cards de diferenciais/lazer saem dos tiles: refazer com o render final
   ],
 };
 

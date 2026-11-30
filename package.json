@@ -13,6 +13,7 @@
     "frames": "node tools/frames/frames.mjs",
     "perf": "node tools/perf/perf.mjs",
     "tiles": "node tools/panos/tiles.mjs",
+    "capas": "node tools/panos/capas.mjs",
     "bake": "node tools/blender/bake.mjs",
     "poster": "node tools/frames/poster.mjs",
     "fetch:sketchfab": "node tools/assets/fetch-sketchfab.mjs",

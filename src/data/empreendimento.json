@@ -50,25 +50,43 @@
       "id": "rooftop",
       "titulo": "Rooftop com piscina aquecida",
       "texto": "O último andar é de todos: piscina com borda de vidro, deck e a cidade inteira ao fundo.",
-      "tour": "rooftop"
+      "tour": "rooftop",
+      "capa": {
+        "yaw": -82,
+        "pitch": -8
+      }
     },
     {
       "id": "vista",
       "titulo": "Cada andar, uma vista",
       "texto": "Três faixas de altura, três paisagens. Você escolhe o andar e vê a vista dele antes de decidir.",
-      "tour": "sacada"
+      "tour": "sacada",
+      "capa": {
+        "variante": "dia_alta",
+        "pitch": -10
+      }
     },
     {
       "id": "sacada",
       "titulo": "Sacada que vira sala",
       "texto": "Esquadrias piso-teto e sacadas integradas ao living, com churrasqueira ou gourmet em L.",
-      "tour": "living"
+      "tour": "living",
+      "capa": {
+        "yaw": 72,
+        "pitch": -6,
+        "fov": 84
+      }
     },
     {
       "id": "lazer",
       "titulo": "Lazer no térreo e no topo",
       "texto": "Academia, salão de festas e hall com pé-direito duplo.",
-      "tour": "hall"
+      "tour": "hall",
+      "capa": {
+        "yaw": -128,
+        "pitch": 6,
+        "fov": 80
+      }
     }
   ],
   "ficha": [
@@ -134,14 +152,24 @@
       "titulo": "Rooftop com piscina",
       "texto": "Piscina aquecida com borda de vidro, deck e solário no 20º pavimento.",
       "onde": "Rooftop",
-      "tour": "rooftop"
+      "tour": "rooftop",
+      "capa": {
+        "yaw": -55,
+        "pitch": -4,
+        "fov": 100,
+        "quadrado": true
+      }
     },
     {
       "id": "academia",
       "titulo": "Academia",
       "texto": "Equipada, com janelas para o jardim e luz natural o dia todo.",
       "onde": "Térreo",
-      "tour": "academia"
+      "tour": "academia",
+      "capa": {
+        "yaw": 80,
+        "pitch": -4
+      }
     },
     {
       "id": "salao",
@@ -155,7 +183,12 @@
       "titulo": "Hall de entrada",
       "texto": "Pé-direito duplo, pedra natural e recepção 24 horas.",
       "onde": "Térreo",
-      "tour": "hall"
+      "tour": "hall",
+      "capa": {
+        "yaw": -95,
+        "pitch": -6,
+        "fov": 90
+      }
     }
   ],
   "localizacao": {
